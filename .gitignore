@@ -24,3 +24,8 @@ tests/output/
 tests/package-lock.json
 __pycache__/
 *.pyc
+
+# Local backend: downloaded voices (~58 MB each), questions/answers, speech cache
+backend/models/
+backend/data/
+backend/package-lock.json

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bol — caregiver questions</title>
+<style>
+  :root { --fg:#1d2733; --muted:#5b6876; --line:#d6dde4; --accent:#2a6f97; --bad:#b3261e; --ok:#1e7a3c; }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body { font: 16px/1.45 system-ui, "Segoe UI", "Noto Sans", sans-serif; color: var(--fg); margin: 0; background: #f5f7f9; }
+  header { background: var(--accent); color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  header h1 { font-size: 20px; margin: 0; }
+  #voices { font-size: 13px; opacity: .9; }
+  main { max-width: 880px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  section { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  h2 { font-size: 17px; margin: 0 0 10px; }
+  label { font-size: 14px; color: var(--muted); }
+  input, select, button { font: inherit; }
+  input[type=text], input[type=password], select { padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; }
+  #q { width: 100%; font-size: 18px; padding: 10px 12px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 8px 0; }
+  button { padding: 8px 14px; border-radius: 8px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  button:disabled { opacity: .5; cursor: default; }
+  #verdict { min-height: 1.5em; font-size: 15px; }
+  #verdict.ok { color: var(--ok); } #verdict.bad { color: var(--bad); }
+  ol#list { padding-left: 24px; margin: 0; }
+  ol#list li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 8px; align-items: center; }
+  ol#list li .t { flex: 1; font-size: 17px; }
+  .lang { font-size: 12px; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  .icon { padding: 4px 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  td, th { border-bottom: 1px solid var(--line); padding: 6px; text-align: left; }
+  .yes { color: var(--ok); font-weight: 600; } .no { color: var(--bad); font-weight: 600; }
+  #play { display: none; text-align: center; }
+  #play .question { font-size: 26px; margin: 10px 0 16px; }
+  #play .choices { display: flex; justify-content: center; gap: 24px; }
+  #play .choice { width: 170px; padding: 12px; border-radius: 16px; font-size: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #play .choice img { width: 110px; height: 110px; object-fit: contain; }
+  .hint { color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bol — yes/no questions</h1>
+  <div id="voices">checking voices…</div>
+</header>
+<main>
+  <section id="pinbox" hidden>
+    <div class="row"><label for="pin">Caregiver PIN</label><input id="pin" type="password" inputmode="numeric" size="8"></div>
+    <div class="hint">Needed to add, change or delete questions.</div>
+  </section>
+
+  <section>
+    <h2>Add a question</h2>
+    <div class="row">
+      <label for="lang">Language</label><select id="lang"></select>
+      <label for="speed">Speed</label>
+      <select id="speed"><option value="0.6">Very slow</option><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select>
+    </div>
+    <input id="q" type="text" autocomplete="off" placeholder="Do you want water?">
+    <div id="verdict"></div>
+    <div class="row">
+      <button id="hear">▶ Hear it</button>
+      <button id="add" class="primary" disabled>＋ Add question</button>
+    </div>
+    <div class="hint">Only questions that can be answered with yes or no are accepted: the child only has Yes and No.</div>
+  </section>
+
+  <section>
+    <h2>Questions <span class="hint">(in this order in the game)</span></h2>
+    <ol id="list"></ol>
+    <div class="row"><button id="try">🎮 Try them like the child</button></div>
+    <div id="play">
+      <div class="question" id="pq"></div>
+      <div class="choices">
+        <button class="choice" id="pyes"><img alt=""><span></span></button>
+        <button class="choice" id="pno"><img alt=""><span></span></button>
+      </div>
+      <div class="row" style="justify-content:center"><button id="prepeat">🔁 Say it again</button><button id="pstop">Stop</button></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Answers</h2>
+    <div class="row"><button id="refresh">Refresh</button><button id="clear">Clear all answers</button></div>
+    <table><thead><tr><th>When</th><th>Question</th><th>Answer</th><th>Took</th></tr></thead><tbody id="answers"></tbody></table>
+  </section>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const pin = () => $('pin').value;
+const api = async (path, opts = {}) => {
+  const res = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json', 'X-Bol-Pin': pin(), ...(opts.headers || {}) } });
+  const type = res.headers.get('content-type') || '';
+  const data = type.includes('json') ? await res.json() : await res.blob();
+  if (!res.ok) throw Object.assign(new Error(data.message || res.statusText), { data, status: res.status });
+  return data;
+};
+let player = null;
+async function play(url) {
+  if (player) player.pause();
+  const res = await fetch(url);
+  if (!res.ok) { const e = await res.json().catch(() => ({})); throw new Error(e.message || 'speech failed'); }
+  player = new Audio(URL.createObjectURL(await res.blob()));
+  await player.play();
+  return new Promise(r => { player.onended = r; player.onpause = r; });
+}
+const speed = () => $('speed').value;
+const langName = {};
+
+async function init() {
+  const [health, langs] = await Promise.all([api('/api/health'), api('/api/languages')]);
+  $('pinbox').hidden = !health.pinRequired;
+  for (const l of langs) { langName[l.code] = l.name; $('lang').append(new Option(`${l.name} (${l.englishName})`, l.code)); }
+  const v = health.voices;
+  $('voices').textContent = 'Voices: ' + Object.entries(v).map(([l, s]) => `${langName[l] || l} ${s === 'mms' ? '✓' : s === 'espeak' ? '(eSpeak)' : '✗ missing'}`).join(' · ');
+  await Promise.all([loadQuestions(), loadAnswers()]);
+}
+
+let checkTimer;
+async function check() {
+  const text = $('q').value, lang = $('lang').value;
+  if (!text.trim()) { $('verdict').textContent = ''; $('add').disabled = true; return null; }
+  const r = await api('/api/check', { method: 'POST', body: JSON.stringify({ text, lang }) });
+  $('verdict').className = r.ok ? 'ok' : 'bad';
+  $('verdict').textContent = r.ok ? `✓ Yes/no question: “${r.text}”` : '✗ ' + r.message + (r.detail ? ` (${r.detail})` : '');
+  $('add').disabled = !r.ok;
+  return r;
+}
+$('q').addEventListener('input', () => { clearTimeout(checkTimer); checkTimer = setTimeout(check, 250); });
+$('lang').addEventListener('change', check);
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('add').disabled) $('add').click(); });
+
+$('hear').onclick = async () => {
+  const text = $('q').value.trim(); if (!text) return;
+  try {
+    const res = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang: $('lang').value, speed: speed() }) });
+    if (!res.ok) throw new Error((await res.json()).message);
+    if (player) player.pause();
+    player = new Audio(URL.createObjectURL(await res.blob())); player.play();
+  } catch (e) { $('verdict').className = 'bad'; $('verdict').textContent = '✗ ' + e.message; }
+};
+$('add').onclick = async () => {
+  try {
+    await api('/api/questions', { method: 'POST', body: JSON.stringify({ text: $('q').value, lang: $('lang').value }) });
+    $('q').value = ''; $('verdict').textContent = ''; $('add').disabled = true;
+    loadQuestions();
+  } catch (e) { $('verdict').className = 'bad'; $('verdict').textContent = '✗ ' + e.message; }
+};
+
+let questions = [];
+async function loadQuestions() {
+  questions = await api('/api/questions');
+  $('list').replaceChildren(...questions.map((q, i) => {
+    const li = document.createElement('li');
+    const t = document.createElement('span'); t.className = 't'; t.lang = q.lang; t.textContent = q.text;
+    const lg = document.createElement('span'); lg.className = 'lang'; lg.textContent = langName[q.lang] || q.lang;
+    const btn = (label, title, fn) => { const b = document.createElement('button'); b.className = 'icon'; b.textContent = label; b.title = title; b.onclick = fn; return b; };
+    li.append(t, lg,
+      btn('▶', 'Hear it', () => play(`${q.audio}?speed=${speed()}`).catch(e => alertBox(e))),
+      btn('↑', 'Move up', async () => { if (i) { await api(`/api/questions/${q.id}/move`, { method: 'POST', body: JSON.stringify({ to: i - 1 }) }).catch(alertBox); loadQuestions(); } }),
+      btn('✕', 'Delete', async () => { await api(`/api/questions/${q.id}`, { method: 'DELETE' }).catch(alertBox); loadQuestions(); }));
+    return li;
+  }));
+  if (!questions.length) $('list').innerHTML = '<li class="hint">No questions yet.</li>';
+}
+function alertBox(e) { $('verdict').className = 'bad'; $('verdict').textContent = '✗ ' + (e.message || e); }
+
+// A plain stand-in for the avatar game: speak the question, show Yes / No.
+let round = 0, shownAt = 0;
+async function showQuestion() {
+  const q = questions[round];
+  if (!q) { $('pq').textContent = '🎉 All done!'; $('pyes').hidden = $('pno').hidden = true; return; }
+  const opts = await api('/api/options?lang=' + q.lang);
+  for (const k of ['yes', 'no']) {
+    const b = $('p' + k); b.hidden = false;
+    b.querySelector('img').src = opts[k].symbol; b.querySelector('span').textContent = opts[k].text; b.lang = q.lang;
+    b.onclick = async () => {
+      await play(`${opts[k].audio}&speed=${speed()}`).catch(() => {});
+      await api('/api/answers', { method: 'POST', body: JSON.stringify({ questionId: q.id, answer: k, ms: Date.now() - shownAt, child: 'preview' }) });
+      round++; loadAnswers(); showQuestion();
+    };
+  }
+  $('pq').textContent = q.text; $('pq').lang = q.lang;
+  shownAt = Date.now();
+  play(`${q.audio}?speed=${speed()}`).catch(alertBox);
+}
+$('try').onclick = () => { if (!questions.length) return; round = 0; $('play').style.display = 'block'; showQuestion(); };
+$('prepeat').onclick = () => { const q = questions[round]; if (q) play(`${q.audio}?speed=${speed()}`).catch(alertBox); };
+$('pstop').onclick = () => { if (player) player.pause(); $('play').style.display = 'none'; };
+
+async function loadAnswers() {
+  const rows = await api('/api/answers?limit=50');
+  $('answers').replaceChildren(...rows.map(a => {
+    const tr = document.createElement('tr');
+    const when = new Date(a.at).toLocaleString();
+    tr.innerHTML = `<td></td><td></td><td class="${a.answer}"></td><td></td>`;
+    tr.children[0].textContent = when + (a.child ? ` (${a.child})` : '');
+    tr.children[1].textContent = a.question; tr.children[1].lang = a.lang;
+    tr.children[2].textContent = a.answer === 'yes' ? 'Yes' : 'No';
+    tr.children[3].textContent = a.ms ? (a.ms / 1000).toFixed(1) + ' s' : '';
+    return tr;
+  }));
+}
+$('refresh').onclick = loadAnswers;
+$('clear').onclick = async () => { if (confirm('Delete all recorded answers?')) { await api('/api/answers', { method: 'DELETE' }).catch(alertBox); loadAnswers(); } };
+
+init().catch(e => { $('voices').textContent = 'Backend not reachable: ' + e.message; });
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "bol-backend",
+  "version": "0.1.0",
+  "description": "Local backend for Bol: caregiver yes/no questions and offline text to speech (MMS-TTS) for the avatar game.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.mjs",
+    "models": "node download-models.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "onnxruntime-web": "^1.22.0"
+  }
+}
