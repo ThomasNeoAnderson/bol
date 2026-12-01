@@ -39,6 +39,7 @@ sign-up. Responses allow requests from any website (CORS). Every endpoint is a p
 | `word-types.json` | Word types and their colours (Modified Fitzgerald Key) |
 | `audio/{lang}/{id}.mp3` | A tile spoken in a language, for example `audio/ta/needs-2.mp3` |
 | `audio/{lang}/{id}.alt{n}.mp3` | A tile's alternative wording `n` (0 = first) spoken |
+| `audio/{lang}/cat-{id}.mp3` | A board's name spoken, for example `audio/hi/cat-food.mp3` (also `cat-now`, `cat-type`) |
 | `audio/manifest.json` | The exact text, voice and SHA-256 hash of every audio file |
 | `bol.js` | JavaScript client with the operations (see below) |
 

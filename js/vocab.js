@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS = {
   secondLang: null,      // optional smaller second label under each button
   rate: 0.9,             // speech speed
   speakOnTap: true,      // speak each word as it is tapped
+  speakTabs: true,       // say a board's name when it is opened (for children who cannot read)
   cols: 5,               // grid columns
   buttonSize: 'm',       // s | m | l | xl
   textSize: 'm',         // s | m | l | xl

@@ -51,6 +51,14 @@ def expected():
                 files[f"{l['code']}/{name}"] = {
                     'text': pick(text, l['code']).strip(), 'voice': l['espeakVoice'],
                     'lang': l['code'], 'tile': b['id'], 'alt': alt}
+        # Board names, said when a board is opened (for children who cannot read).
+        ui = load('ui.json')
+        boards = [(c['id'], c['text']) for c in vocab['categories']] + \
+                 [('now', ui['tab.now']), ('type', ui['tab.type'])]
+        for cid, text in boards:
+            files[f"{l['code']}/cat-{cid}.mp3"] = {
+                'text': pick(text, l['code']).strip(), 'voice': l['espeakVoice'],
+                'lang': l['code'], 'tile': None, 'alt': None}
     return files
 
 

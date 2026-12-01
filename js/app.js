@@ -12,7 +12,7 @@
 import { state, commit, setRenderer, labelOf, catById, showStatus } from './state.js';
 import { loadProfile, saveDraft, loadDraft, takeSnapshot, collectGarbage, requestPersistence,
          onSaveStatus, getMediaURL, saveProfile } from './store.js';
-import { speakItems, describeProblems, stopAll } from './speech.js';
+import { speakItems, describeProblems, stopAll, prepareClips } from './speech.js';
 import { currentRoutine } from './routines.js';
 import { h, onPress, openModal } from './ui.js';
 import { loadI18n, setLang, t, languages, langInfo, pick } from './i18n.js';
@@ -148,8 +148,15 @@ document.addEventListener('pointerdown', () => requestPersistence(), { once: tru
 
 // ------------------------------------------------------------- rendering ---
 
+let clipsPreparedFor = null;
 function renderAll() {
   setLang(state.profile.settings.lang);
+  // Store this language's built-in recordings for offline use if the device
+  // has no voice for it (background; nothing waits for it).
+  if (state.profile.settings.langChosen && clipsPreparedFor !== state.profile.settings.lang) {
+    clipsPreparedFor = state.profile.settings.lang;
+    setTimeout(() => prepareClips(clipsPreparedFor).catch(() => {}), 1500);
+  }
   applySettings();
   renderStaticText();
   renderToolbar();
@@ -310,8 +317,19 @@ function renderTabs() {
       class: `tab ${state.tab === c.id ? 'active' : ''} ${c.kind === 'core' ? 'home' : ''}`,
       style: { '--cat': c.color },
       'aria-pressed': String(state.tab === c.id),
-      onclick: () => selectTab(c.id),
+      onclick: () => { selectTab(c.id); sayBoardName(c); },
     }, h('span', { 'aria-hidden': 'true' }, c.emoji), ' ', h('span', { lang: state.profile.settings.lang }, labelOf(c)))));
+}
+
+/** Say the name of a board when a child opens it, so children who cannot
+ *  read the tab names hear where they are. Quiet if it cannot be voiced:
+ *  this is a navigation cue, not something the child is saying. */
+function sayBoardName(c) {
+  const { lang, rate, speakTabs } = state.profile.settings;
+  if (!speakTabs || state.caregiver) return;
+  const text = c.id === 'now' || c.id === 'type' ? { [lang]: t('tab.' + c.id) } : c.text;
+  stopAll();
+  speakItems([{ text, clip: 'cat-' + c.id }], lang, rate).catch(() => {});
 }
 
 function selectTab(id) {
@@ -539,7 +557,9 @@ async function say(items, { card = true } = {}) {
     const { problems, unvoiced } = await speakItems(items, lang, rate);
     let msg = describeProblems(problems);
     if (unvoiced.length && !card) msg += ' ' + t('voice.shownInBar');
-    if (msg) showStatus(msg.trim(), 'warn', [{ label: t('btn.testVoice'), onClick: openVoiceTest }]);
+    // Built-in recordings standing in for a missing voice is information, not a fault.
+    const onlyInfo = problems.every(p => p.reason === 'used-clips') && !unvoiced.length;
+    if (msg) showStatus(msg.trim(), onlyInfo ? 'info' : 'warn', [{ label: t('btn.testVoice'), onClick: openVoiceTest }]);
     if (unvoiced.length && card) showCard(items);
   } catch (e) {
     showStatus(t('voice.failed'), 'error');

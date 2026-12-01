@@ -43,6 +43,91 @@
    "voice": "en-gb",
    "sha256": "826006e9957effed77bf0771e1f3f83a9442d78a09bf74687f69202d3c8aefcc"
   },
+  "en/cat-bedtime.mp3": {
+   "text": "Bedtime",
+   "voice": "en-gb",
+   "sha256": "ab554fa644104e5c783a6a586065d8e7ca4470a3c30b482c97ce77dbe152bc7f"
+  },
+  "en/cat-core.mp3": {
+   "text": "Core",
+   "voice": "en-gb",
+   "sha256": "7d19f926b85a8b1c974b5979001318810365ca063fa8b1a46e0c322ba14fd07f"
+  },
+  "en/cat-family.mp3": {
+   "text": "Family",
+   "voice": "en-gb",
+   "sha256": "9ad6168f05b41f3bd0d29cc2e8324302c639ee9fbd91088d21626f542cbcbe66"
+  },
+  "en/cat-favs.mp3": {
+   "text": "Favourites",
+   "voice": "en-gb",
+   "sha256": "6143a973b531eaa78ec1e307935120a7e9ce834a49ba9bb77fa26d5632cd88af"
+  },
+  "en/cat-feelings.mp3": {
+   "text": "Feelings",
+   "voice": "en-gb",
+   "sha256": "63dd9ffd726eb4b3cc4e062af6f628cadbb30a23d5311ccbc358931553ac5567"
+  },
+  "en/cat-food.mp3": {
+   "text": "Food",
+   "voice": "en-gb",
+   "sha256": "8aef3240acd29a6a43579db4ce7d26f10778985a1bcc781f6408df9a8c3a4b28"
+  },
+  "en/cat-home.mp3": {
+   "text": "Home",
+   "voice": "en-gb",
+   "sha256": "ed7b24171a301f846eee5ab911552c3fe234877339b6384ad3c29980818d8bcd"
+  },
+  "en/cat-morning.mp3": {
+   "text": "Morning",
+   "voice": "en-gb",
+   "sha256": "ceb04cb94063f970dfe9462b66e184460805e8629e4a32a4004121631bef68b9"
+  },
+  "en/cat-needs.mp3": {
+   "text": "Needs",
+   "voice": "en-gb",
+   "sha256": "7ed07e2d17d4499dd4a4de5f7600a3d28fafff7b1c46043d1eac5ac7a9e5a918"
+  },
+  "en/cat-now.mp3": {
+   "text": "Now",
+   "voice": "en-gb",
+   "sha256": "579f6ec2578c393f035d583438b9cbae0ec0839a609437bf83d4612ce97899c9"
+  },
+  "en/cat-people.mp3": {
+   "text": "People",
+   "voice": "en-gb",
+   "sha256": "deb0474eede34aa6df53c696ab839e6c3c80c85623a5a68634dd0405e4c431c9"
+  },
+  "en/cat-pets.mp3": {
+   "text": "Pets",
+   "voice": "en-gb",
+   "sha256": "77e07ab7f4e5b294af4fc4ae4935f63e6cedfc0ade501f952828d4db460b1052"
+  },
+  "en/cat-phrases.mp3": {
+   "text": "Phrases",
+   "voice": "en-gb",
+   "sha256": "8429726761823c292701578e6c0e25054abb4d818e9895dedac05ccd2c44f5ef"
+  },
+  "en/cat-places.mp3": {
+   "text": "Places",
+   "voice": "en-gb",
+   "sha256": "0a35bcae3e80e5374e35d21651cf4b7472ef9c256d6ba87d4b5ca6b26b2a5eca"
+  },
+  "en/cat-play.mp3": {
+   "text": "Play",
+   "voice": "en-gb",
+   "sha256": "3d362d389e6437cf76fae83ad108327d970e4d5fe51703341813da2d3a4ea765"
+  },
+  "en/cat-school.mp3": {
+   "text": "School",
+   "voice": "en-gb",
+   "sha256": "a9e1d5307a9686ca373cb13aebacc7b3dd8a524c9e77f7aeb88626ae06f53d90"
+  },
+  "en/cat-type.mp3": {
+   "text": "Type",
+   "voice": "en-gb",
+   "sha256": "dc5f944a280ede5a921f61b254edea26d2d16d60ac0182c4282c69fbf45cd563"
+  },
   "en/core-0.mp3": {
    "text": "I",
    "voice": "en-gb",
@@ -1032,6 +1117,91 @@
    "text": "सोना",
    "voice": "hi",
    "sha256": "c29dbd84556904669808162b821ebe40ec097b3536ff4d3ed2e9dddc1bb9de20"
+  },
+  "hi/cat-bedtime.mp3": {
+   "text": "सोने का समय",
+   "voice": "hi",
+   "sha256": "46c93d6ec6df6623e955a4548c5a3c0e6b934d1e7de8b3285e7086f7b0dec7fe"
+  },
+  "hi/cat-core.mp3": {
+   "text": "मुख्य",
+   "voice": "hi",
+   "sha256": "6314f5172c9b6c38ba88f5af1aa469a733160a0f66e1ef078974f3c763533cb7"
+  },
+  "hi/cat-family.mp3": {
+   "text": "परिवार",
+   "voice": "hi",
+   "sha256": "c65dc8b9f0548742cd2b62bb96e7522090b540ad9ea9c3ac68780ca0fbea87ac"
+  },
+  "hi/cat-favs.mp3": {
+   "text": "पसंदीदा",
+   "voice": "hi",
+   "sha256": "0c2062c6d62e05b52bde294f12dcf39363a3a4d297c7f56a23c7efdf9a45837b"
+  },
+  "hi/cat-feelings.mp3": {
+   "text": "भावनाएँ",
+   "voice": "hi",
+   "sha256": "bb0fe91512faaebfe764d156676792c11beedb509035e30246301ec495e620f0"
+  },
+  "hi/cat-food.mp3": {
+   "text": "खाना",
+   "voice": "hi",
+   "sha256": "3f68ec3c90cb4b6f6c852fbd2f9fcc70e1fa7f9e167748ed0ce00fe1b0089ae9"
+  },
+  "hi/cat-home.mp3": {
+   "text": "घर",
+   "voice": "hi",
+   "sha256": "918d3414b5419150c1c7510f9e97d85291442119f443bc6ad979342140b6fb44"
+  },
+  "hi/cat-morning.mp3": {
+   "text": "सुबह",
+   "voice": "hi",
+   "sha256": "576052979d4cd750ff5d2f0ba8bf966a5e949fabf28991162ca85e7ab1667fc8"
+  },
+  "hi/cat-needs.mp3": {
+   "text": "ज़रूरतें",
+   "voice": "hi",
+   "sha256": "366b47da75595f0180f803cb61ed375a0ae0037a77b52951130ebb214f3e6618"
+  },
+  "hi/cat-now.mp3": {
+   "text": "अभी",
+   "voice": "hi",
+   "sha256": "3d1f3440d48e5f7883f4eb9d7c58dbe02c3c5f8d0305049e2bc58f286e56aa29"
+  },
+  "hi/cat-people.mp3": {
+   "text": "लोग",
+   "voice": "hi",
+   "sha256": "06990bc47408e2ea4442e37f0f51e39bc01405461fad4e25cbb202cad7a8b7ed"
+  },
+  "hi/cat-pets.mp3": {
+   "text": "पालतू",
+   "voice": "hi",
+   "sha256": "e2e6c229d998717c6b40571845066f4feecd2fe76792c0268f1cd8470c79cabb"
+  },
+  "hi/cat-phrases.mp3": {
+   "text": "वाक्य",
+   "voice": "hi",
+   "sha256": "1e986b586579dcf2217f7994f3f6c4a3689b7b5bf084ffd2dbb9d0678fbd9786"
+  },
+  "hi/cat-places.mp3": {
+   "text": "जगहें",
+   "voice": "hi",
+   "sha256": "edb7f3417b43ed2c7dd220ae21925caa665681b580f1468e0701d335c8e2e30d"
+  },
+  "hi/cat-play.mp3": {
+   "text": "खेल",
+   "voice": "hi",
+   "sha256": "75beb9393e421ddcb804710a934fbc33e77d0cbea89b46b4babe5789ce250e30"
+  },
+  "hi/cat-school.mp3": {
+   "text": "स्कूल",
+   "voice": "hi",
+   "sha256": "2b53f5d663673ac0cf1dfffce01d413eaabbe4b4f9ff37b32528ab2ce5871b3b"
+  },
+  "hi/cat-type.mp3": {
+   "text": "लिखें",
+   "voice": "hi",
+   "sha256": "e8b4a3a71a0757c10ffd4aeb6a9f33be310dd6fc81efebcb91ef710c07af036a"
   },
   "hi/core-0.mp3": {
    "text": "मैं",
@@ -2023,6 +2193,91 @@
    "voice": "kn",
    "sha256": "3d7f07be5ca50434ae33c6a4e6c2256a4b42893fb58741f27617620736acc723"
   },
+  "kn/cat-bedtime.mp3": {
+   "text": "ಮಲಗುವ ಸಮಯ",
+   "voice": "kn",
+   "sha256": "8a3aed17c1b353e17c1ab01853acae477b17d304596db0278e7a793232c14fab"
+  },
+  "kn/cat-core.mp3": {
+   "text": "ಮುಖ್ಯ",
+   "voice": "kn",
+   "sha256": "871507738dd58035c8c778a0858d311fe977ccea6a334d4b6bd841257213d4ea"
+  },
+  "kn/cat-family.mp3": {
+   "text": "ಕುಟುಂಬ",
+   "voice": "kn",
+   "sha256": "5d88ec3d1b0ea0686168d089194e8bfc43b816b0084362b412cbadcacb0286e1"
+  },
+  "kn/cat-favs.mp3": {
+   "text": "ಇಷ್ಟದವು",
+   "voice": "kn",
+   "sha256": "281da84cabf1314ae0b1ae855f2a50585648bf947bad0f78df0add62471ca4b3"
+  },
+  "kn/cat-feelings.mp3": {
+   "text": "ಭಾವನೆಗಳು",
+   "voice": "kn",
+   "sha256": "e4b4c48c74294fff774cfb54ddbe6328b741f836e33c8095d7a4a386a3d5e422"
+  },
+  "kn/cat-food.mp3": {
+   "text": "ಊಟ",
+   "voice": "kn",
+   "sha256": "c1e3c997bec211e249cb4370cb3804fbb914ca88d296d82b08a94bd66788a2da"
+  },
+  "kn/cat-home.mp3": {
+   "text": "ಮನೆ",
+   "voice": "kn",
+   "sha256": "2eed9c617d17e1a458bbc22a6776ca7ff8c35685db92113f5570ad537facacc9"
+  },
+  "kn/cat-morning.mp3": {
+   "text": "ಬೆಳಿಗ್ಗೆ",
+   "voice": "kn",
+   "sha256": "28903cb7d71f784559a36270fa91addecb1de54edb1d28561db65b170f275a5b"
+  },
+  "kn/cat-needs.mp3": {
+   "text": "ಅಗತ್ಯಗಳು",
+   "voice": "kn",
+   "sha256": "263cef82d67286bf439c8ccf7119bb648afe7a815d3dedb3560df2f0c2cde86c"
+  },
+  "kn/cat-now.mp3": {
+   "text": "ಈಗ",
+   "voice": "kn",
+   "sha256": "6ba527170de53bd2090be54f37caf3185e80d58e3f2d35ddf45ba81faf4761d6"
+  },
+  "kn/cat-people.mp3": {
+   "text": "ಜನರು",
+   "voice": "kn",
+   "sha256": "6595016ba9069da80cf4a5a0e409866e98f60468e3846d529bda1647242c5583"
+  },
+  "kn/cat-pets.mp3": {
+   "text": "ಸಾಕು ಪ್ರಾಣಿಗಳು",
+   "voice": "kn",
+   "sha256": "55f4b7fcf73c4b10ea08916814ebc5aa9a9d6e5f6c62b38a47d9bdcbca80b8b7"
+  },
+  "kn/cat-phrases.mp3": {
+   "text": "ವಾಕ್ಯಗಳು",
+   "voice": "kn",
+   "sha256": "04233f46c936363db80323d8ccf2dcd4836eedb8587a82b79b153e2a6584447e"
+  },
+  "kn/cat-places.mp3": {
+   "text": "ಜಾಗಗಳು",
+   "voice": "kn",
+   "sha256": "fdfe61677149cc2171aa9783c8c9473f80c8a610409928bbc8bc2f57626ac910"
+  },
+  "kn/cat-play.mp3": {
+   "text": "ಆಟ",
+   "voice": "kn",
+   "sha256": "eb0b7595599b4542367e264aeb3c305ecd24f2b098701004d814c94adde42d15"
+  },
+  "kn/cat-school.mp3": {
+   "text": "ಸ್ಕೂಲ್",
+   "voice": "kn",
+   "sha256": "2c794a2ef2d3bc9f35fd924df7673c0f239c8db3982c41fbcdb5b5e48b9b4ee7"
+  },
+  "kn/cat-type.mp3": {
+   "text": "ಟೈಪ್",
+   "voice": "kn",
+   "sha256": "6c266c804b31ef822c2a49ad2c90725978123357d2229ba8261b488babe4f6a1"
+  },
   "kn/core-0.mp3": {
    "text": "ನಾನು",
    "voice": "kn",
@@ -3012,6 +3267,91 @@
    "text": "தூக்கம்",
    "voice": "ta",
    "sha256": "56efac54213352d4471c0f118087ed46f07aa556758db7ece197bd7ff2d47e3c"
+  },
+  "ta/cat-bedtime.mp3": {
+   "text": "தூங்கும் நேரம்",
+   "voice": "ta",
+   "sha256": "525f45c00c83584c5b05a227c146cdc26d36b0a928681547668ef2feb8d62ba6"
+  },
+  "ta/cat-core.mp3": {
+   "text": "முக்கியம்",
+   "voice": "ta",
+   "sha256": "fa6ab18c588766718a1108fa5abdf5e337b01712f04e5f45411d9291eb24e003"
+  },
+  "ta/cat-family.mp3": {
+   "text": "குடும்பம்",
+   "voice": "ta",
+   "sha256": "626b1e1deeab914b9ee8d3eb6791efe7d551970b0ced6efd76c3fde6b1e939d6"
+  },
+  "ta/cat-favs.mp3": {
+   "text": "பிடிச்சவை",
+   "voice": "ta",
+   "sha256": "f1a3b3027ca5705a709fa58ad24324d57b3ac7cf98d3d0d3772e15ffec3f9e19"
+  },
+  "ta/cat-feelings.mp3": {
+   "text": "உணர்வுகள்",
+   "voice": "ta",
+   "sha256": "e9f8a07d5530456ff35c3e7eb7ca9134e6f3b68af951219d9a7cbfb915969763"
+  },
+  "ta/cat-food.mp3": {
+   "text": "சாப்பாடு",
+   "voice": "ta",
+   "sha256": "a2eda72d8c0a1c62d33cd5598d8523cdff1c07022515e8fbc2dc7cb5b1212afa"
+  },
+  "ta/cat-home.mp3": {
+   "text": "வீடு",
+   "voice": "ta",
+   "sha256": "f52a3ff41256aeb163b10bee56f25d356b9297675743f60fcf34c069206729d1"
+  },
+  "ta/cat-morning.mp3": {
+   "text": "காலை",
+   "voice": "ta",
+   "sha256": "17a66d255eccb2011ae35d5923d09197af2094bf6a54619c95548557338d4c98"
+  },
+  "ta/cat-needs.mp3": {
+   "text": "தேவைகள்",
+   "voice": "ta",
+   "sha256": "accfcb3767659988d4351d9f38de904a9f2a23d1704aa6cd6f2e18e1d99e9ef6"
+  },
+  "ta/cat-now.mp3": {
+   "text": "இப்போ",
+   "voice": "ta",
+   "sha256": "012033afc5a0eea1157657e618f3193f08223aabe4097693bc1e49e7da1bd934"
+  },
+  "ta/cat-people.mp3": {
+   "text": "ஆட்கள்",
+   "voice": "ta",
+   "sha256": "b1ac7f2f233e08cd9bf0d661bfb99fd37f804c69f27de5e0ffc2f2446355d6b8"
+  },
+  "ta/cat-pets.mp3": {
+   "text": "செல்லப் பிராணிகள்",
+   "voice": "ta",
+   "sha256": "d1bc5cc922afd241c39d41127bab43161f7d2fcac3c43f09ff635a4d24a6ec7b"
+  },
+  "ta/cat-phrases.mp3": {
+   "text": "வாக்கியம்",
+   "voice": "ta",
+   "sha256": "97415a58c91c46bac3cc701dd764b9bc6ba5f5cef9a785d000770a2bc623b446"
+  },
+  "ta/cat-places.mp3": {
+   "text": "இடங்கள்",
+   "voice": "ta",
+   "sha256": "2d3dd513befd0b6f5895977eaab8c0b4291e9fcdbc1bf55896085116fb427f7f"
+  },
+  "ta/cat-play.mp3": {
+   "text": "விளையாட்டு",
+   "voice": "ta",
+   "sha256": "a1288335f0b1e1fb25a0dae08d1045c4d1d08975f62a89e186d6a780d58ea8b1"
+  },
+  "ta/cat-school.mp3": {
+   "text": "ஸ்கூல்",
+   "voice": "ta",
+   "sha256": "1f9a3f815095ae30dd4d7261d40e8d1a4820b85eb1d5eaa5f60103743c3deb34"
+  },
+  "ta/cat-type.mp3": {
+   "text": "டைப்",
+   "voice": "ta",
+   "sha256": "7f453c3cedea436a321d29f32c1e867f992ffeb7e6e9d0f3d2f447f468973af8"
   },
   "ta/core-0.mp3": {
    "text": "நான்",

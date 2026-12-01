@@ -15,8 +15,12 @@ No accounts, no ads, no backend, no tracking. Everything is stored on the device
 - **Phrases:** 32 ready-made sentences per language, in natural word order.
 - **Type:** the phone's own keyboard, with suggestions taken only from this user's own
   saved phrases and past sentences.
-- **Reliable voice:** the caregiver's recording, then the phone's voice, then a fallback
-  language, then the words full screen. It never fails silently.
+- **Reliable voice:** the caregiver's recording, then the phone's voice, then Bol's own
+  recording of the word in the chosen language (for phones with no Hindi, Tamil or
+  Kannada voice; stored for offline use), then a fallback language, then the words full
+  screen. It never fails silently. Speed: Very slow, Slow, Normal, Fast.
+- **For children who cannot read:** a board's name is said aloud when it is opened
+  (can be turned off in Settings).
 - **Data safety:** autosave, 3 automatic snapshots, one-tap restore, a draft that
   survives force-close, a one-file backup and import, and safe upgrades from older versions.
 - **Caregiver mode** (PIN): add a button with a photo and recording in under 20 s, layout
@@ -64,7 +68,7 @@ the same sentences and suggestions as the app.
 | `js/store.js` | IndexedDB, snapshots, draft, persistent storage, media |
 | `js/vocab.js` | Default profile, schema v2 migration, starter-word refresh |
 | `js/i18n.js` | Loads languages and interface text; `t()` and `pick()` |
-| `js/speech.js` | Recording → voice → fallback language → on-screen words |
+| `js/speech.js` | Recording → voice → built-in recording → fallback language → on-screen words |
 | `js/typing.js` | Type tab and suggestion ranking |
 | `js/caregiver.js` | PIN, button editor, settings, backup/import, restore |
 | `js/media.js`, `js/backup.js`, `js/routines.js`, `js/ui.js` | Photos and recording, backup file, time rules, DOM helpers |

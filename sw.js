@@ -13,7 +13,7 @@
 // version changes automatically whenever any file changes.
 
 // BEGIN GENERATED
-const CACHE_VERSION = 'bol-af45ced589';
+const CACHE_VERSION = 'bol-5a5c878c4a';
 const APP_FILES = [
   './',
   './index.html',
@@ -187,6 +187,7 @@ const APP_FILES = [
 // When upgrading from v1 we therefore take over at once and reload the open
 // windows a single time (the unfinished sentence is kept in localStorage).
 const LEGACY_CACHE = 'bol-v1';
+const AUDIO_CACHE = 'bol-audio';
 
 self.addEventListener('install', event => {
   event.waitUntil(
@@ -206,7 +207,8 @@ self.addEventListener('activate', event => {
   const done = (async () => {
     fromV1 = await caches.has(LEGACY_CACHE);
     const keys = await caches.keys();
-    await Promise.all(keys.filter(k => k !== CACHE_VERSION).map(k => caches.delete(k)));
+    // 'bol-audio' holds the built-in recordings; the app manages it (js/speech.js).
+    await Promise.all(keys.filter(k => k !== CACHE_VERSION && k !== AUDIO_CACHE).map(k => caches.delete(k)));
     await self.clients.claim();
   })();
   event.waitUntil(done);
@@ -223,6 +225,9 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   const req = event.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // Built-in recordings and their manifest: the app reads and stores these in
+  // its own cache, so they must come straight from the network here.
+  if (new URL(req.url).pathname.includes('/api/v1/audio/')) return;
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;

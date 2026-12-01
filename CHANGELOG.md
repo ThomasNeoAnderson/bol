@@ -1,5 +1,24 @@
 # Changelog
 
+## 2.4 — 2 December 2026
+Rest of the special educator's feedback: words should be said in languages other than
+English, speech speed should be adjustable, and students with limited reading need
+things spoken rather than written.
+- **Words now speak in the chosen language even when the device has no voice for it.**
+  Many phones and PCs have no Hindi, Tamil or Kannada voice (the test PC had only
+  English), so Bol used to say the English word. It now plays its own recording of the
+  word (the eSpeak clips from the API) instead, word by word, keeping the sentence order.
+  A recording is used only if it says the button's current words, so an edited button
+  never plays the old word. The recordings for the chosen language (about 1.8 MB) are
+  stored in the background for offline use. The phone's voice is still used wherever it
+  exists. Typed words have no recording and behave as before.
+- **Speed:** new *Very slow* option; the speed setting now also slows the recordings.
+- **Board names are said aloud** when a child opens a board (Core, Food, Feelings…),
+  for children who cannot read the tab names. On by default; Settings can turn it off.
+- Audio API: 68 new files `audio/{lang}/cat-{id}.mp3`, one per board name and language.
+- Tests: 5 new and 3 updated browser tests (32 in total), including a check
+  that a mismatched recording is never played (verified by breaking the rule on purpose).
+
 ## 2.3 — 2 December 2026
 Feedback from a special educator: many pictures were hard to understand, for her and
 for students with intellectual disabilities.

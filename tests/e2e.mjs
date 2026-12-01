@@ -126,7 +126,39 @@ await test('Phrases tab has ~30 whole sentences; Core stays one tap away', async
   eq((await gridLabels(page))[0], 'I', 'back to Core in one tap');
 });
 
-await test('no voice: visible warning on tap, full-screen words on Speak (never silent)', async ({ page }) => {
+/** Record every audio clip the page plays (src, speed, whether it finished). */
+async function spyAudio(page) {
+  await page.addInitScript(() => {
+    window.__plays = [];
+    const orig = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      const rec = { rate: this.playbackRate }; window.__plays.push(rec);
+      this.addEventListener('ended', () => { rec.ended = true; });
+      return orig.call(this);
+    };
+  });
+  const clips = [];
+  page.on('request', r => { const m = r.url().match(/api\/v1\/audio\/(.+?\.mp3)/); if (m) clips.push(m[1]); });
+  return { clips, plays: () => page.evaluate(() => window.__plays) };
+}
+const waitPlays = (page, n) => page.waitForFunction(n => window.__plays.filter(p => p.ended).length >= n, n, { timeout: 20000 });
+
+await test('no voice: built-in recordings speak each word and the sentence (no blocking card)', async ({ page }) => {
+  const spy = await spyAudio(page);
+  await open(page);
+  await page.click('.sym[aria-label="want"]');
+  await waitPlays(page, 1);
+  await page.click('.sym[aria-label="drink"]');
+  await waitPlays(page, 2);
+  assert(spy.clips.includes('en/core-2.mp3') && spy.clips.includes('en/core-21.mp3'), 'clips fetched: ' + spy.clips.slice(0, 5));
+  assert((await status(page)).includes('recordings'), 'says recordings are used: ' + await status(page));
+  await page.click('#btn-speak');
+  await waitPlays(page, 4);
+  assert(!(await page.isVisible('#show-card')), 'voiced, so no card');
+});
+
+await test('no voice and no recording: visible warning on tap, full-screen words on Speak (never silent)', async ({ page }) => {
+  await page.route('**/api/v1/audio/**', r => r.abort());
   await open(page);
   await page.click('.sym[aria-label="want"]');
   await page.click('.sym[aria-label="drink"]');
@@ -135,6 +167,52 @@ await test('no voice: visible warning on tap, full-screen words on Speak (never 
   await page.click('#btn-speak');
   await page.waitForSelector('#show-card:not([hidden])', { timeout: 15000 });
   assert((await page.textContent('#show-card')).includes('drink'), 'card shows the words');
+});
+
+await test('a recording is only used if it says the button\'s current words', async ({ page }) => {
+  await page.route('**/api/v1/audio/manifest.json', async r => {
+    const m = await (await r.fetch()).json();
+    m.files['en/core-2.mp3'].text = 'something else';      // as if the button was edited
+    await r.fulfill({ json: m });
+  });
+  const spy = await spyAudio(page);
+  await open(page);
+  await page.click('.sym[aria-label="want"]');
+  await page.waitForSelector('#status.warn', { timeout: 15000 });
+  assert(!spy.clips.includes('en/core-2.mp3') || !(await spy.plays()).some(p => p.ended), 'mismatched clip not played');
+  await page.click('.sym[aria-label="drink"]');
+  await waitPlays(page, 1);                                   // matching clip still plays
+});
+
+await test('board names are said when a board is opened, and can be turned off', async ({ page }) => {
+  const spy = await spyAudio(page);
+  await open(page);
+  await page.click('.tab:has-text("Food")');
+  await waitPlays(page, 1);
+  assert(spy.clips.includes('en/cat-food.mp3'), 'board name clip: ' + spy.clips.filter(c => c.includes('cat-')));
+  await enterCaregiver(page);
+  await page.click('#cg-settings');
+  await page.click('label.check:has-text("Say the name of a board") input');
+  await page.click('.modal.full .modal-head .icon-btn');
+  await page.click('#cg-toggle');
+  const before = (await spy.plays()).length;
+  await page.click('.tab:has-text("Play")');
+  await page.waitForTimeout(4000);
+  eq((await spy.plays()).length, before, 'no board name when turned off');
+});
+
+await test('Very slow speed also slows the built-in recordings', async ({ page }) => {
+  await spyAudio(page);
+  await open(page);
+  await enterCaregiver(page);
+  await page.click('#cg-settings');
+  await page.selectOption('select:has(option[value="0.5"])', '0.5');
+  await page.click('.modal.full .modal-head .icon-btn');
+  await page.click('#cg-toggle');
+  await page.click('.sym[aria-label="want"]');
+  await waitPlays(page, 1);
+  const r = (await page.evaluate(() => window.__plays))[0].rate;
+  assert(Math.abs(r - 0.5 / 0.9) < 0.01, 'playback rate ' + r);
 });
 
 await test('unfinished sentence survives a reload (force-close)', async ({ page }) => {
@@ -300,20 +378,24 @@ for (const [lang, want, speak, phrase, script] of [
   });
 }
 
-await test('Tamil with no Tamil voice: visible message names Tamil, never silent', async ({ page }) => {
+await test('Tamil with no Tamil voice: Tamil recordings play (not English), message names Tamil', async ({ page }) => {
+  const spy = await spyAudio(page);
   await open(page, 'ta');
   await page.click('.sym[aria-label="வேணும்"]');
-  await page.waitForSelector('#status.warn', { timeout: 15000 });
+  await waitPlays(page, 1);
+  assert(spy.clips.includes('ta/core-2.mp3'), 'Tamil clip: ' + spy.clips.slice(0, 3));
   const s = await status(page);
-  assert(s.includes('தமிழ்') || s.includes('குரல்'), 'Tamil voice message: ' + s);
+  assert(s.includes('தமிழ்'), 'Tamil message: ' + s);
+  assert(!s.includes('English') && !s.includes('ஆங்கில'), 'not English: ' + s);
   await page.click('#btn-speak');
-  await page.waitForSelector('#show-card:not([hidden])', { timeout: 15000 });
+  await waitPlays(page, 2);
+  assert(!(await page.isVisible('#show-card')), 'voiced, so no card');
 });
 
 await test('Test voice shows per-language status and Android install steps', async ({ page }) => {
   await open(page);
   await page.click('.sym[aria-label="want"]');
-  await page.waitForSelector('#status.warn', { timeout: 15000 });
+  await page.waitForSelector('#status .btn.small:has-text("Test voice")', { timeout: 15000 });
   await page.click('#status .btn.small:has-text("Test voice")');
   await page.click('.modal .btn.primary:has-text("Test voice")');
   await page.waitForSelector('.modal .report ol', { timeout: 60000 });

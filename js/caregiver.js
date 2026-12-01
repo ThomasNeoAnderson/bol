@@ -414,8 +414,9 @@ function voiceSection(s, testOnly = false) {
   };
   return h('section', { id: 'set-voice' }, h('h3', {}, '🔊 ' + t('settings.voice')),
     testOnly ? null : selectRow(t('settings.language'), s.lang, languages().map(l => [l.code, l.name]), v => setSetting('lang', v)),
-    testOnly ? null : selectRow(t('settings.speed'), s.rate, [[0.6, t('speed.slow')], [0.9, t('speed.normal')], [1.2, t('speed.fast')]], v => setSetting('rate', Number(v))),
+    testOnly ? null : selectRow(t('settings.speed'), s.rate, [[0.5, t('speed.verySlow')], [0.6, t('speed.slow')], [0.9, t('speed.normal')], [1.2, t('speed.fast')]], v => setSetting('rate', Number(v))),
     testOnly ? null : checkRow(t('settings.speakOnTap'), s.speakOnTap, v => setSetting('speakOnTap', v)),
+    testOnly ? null : checkRow(t('settings.speakTabs'), s.speakTabs, v => setSetting('speakTabs', v)),
     h('button', { class: 'btn primary', onclick: run }, '▶ ' + t('btn.testVoice')),
     out);
 }
