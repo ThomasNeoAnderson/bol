@@ -13,7 +13,7 @@
 // version changes automatically whenever any file changes.
 
 // BEGIN GENERATED
-const CACHE_VERSION = 'bol-209614a3df';
+const CACHE_VERSION = 'bol-af45ced589';
 const APP_FILES = [
   './',
   './index.html',

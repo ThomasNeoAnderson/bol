@@ -7,7 +7,9 @@
   "id": 12264
  },
  "core-33": "turn",
- "core-12": "this",
+ "core-12": {
+  "id": 6612
+ },
  "core-13": "that",
  "core-24": "in",
  "core-25": "on",
@@ -15,11 +17,15 @@
  "needs-9": "pain",
  "food-1": null,
  "food-3": "lentils",
- "food-9": "hungry",
+ "food-9": {
+  "id": 31890
+ },
  "food-10": null,
  "food-11": "crepe",
  "feelings-8": "noise",
- "people-0": "I",
+ "people-0": {
+  "id": 31807
+ },
  "people-2": "mother",
  "people-3": "father",
  "people-4": "sister",
@@ -34,10 +40,14 @@
   "id": 2475
  },
  "school-5": "lunch box",
- "school-6": "not understand",
+ "school-6": {
+  "id": 7180
+ },
  "school-7": "finished",
  "school-8": "silence",
- "morning-0": "get up",
+ "morning-0": {
+  "id": 31857
+ },
  "morning-2": "brush one's teeth",
  "morning-4": "get dressed",
  "morning-7": {
@@ -61,7 +71,7 @@
   "id": 25269
  },
  "school-4": {
-  "id": 8088
+  "id": 11238
  },
  "home-3": {
   "id": 7233
@@ -72,5 +82,77 @@
  "places-6": {
   "id": 2806
  },
- "places-5": null
+ "places-5": null,
+ "core-0": {
+  "id": 31807
+ },
+ "core-1": {
+  "id": 31801
+ },
+ "people-1": {
+  "id": 31801
+ },
+ "core-2": {
+  "id": 36518
+ },
+ "core-7": {
+  "id": 32648
+ },
+ "needs-2": {
+  "id": 32648
+ },
+ "core-11": {
+  "id": 26913
+ },
+ "needs-4": {
+  "id": 26913
+ },
+ "core-14": {
+  "id": 21917
+ },
+ "core-19": {
+  "id": 36964
+ },
+ "core-28": {
+  "id": 8151
+ },
+ "core-29": {
+  "id": 2801
+ },
+ "food-2": {
+  "id": 39387
+ },
+ "food-7": {
+  "id": 25568
+ },
+ "feelings-2": {
+  "id": 21820
+ },
+ "feelings-3": {
+  "id": 10208
+ },
+ "feelings-6": {
+  "id": 9907
+ },
+ "people-9": {
+  "id": 2255
+ },
+ "places-1": {
+  "id": 6454
+ },
+ "places-2": {
+  "id": 32987
+ },
+ "play-3": {
+  "id": 4930
+ },
+ "play-4": {
+  "id": 37486
+ },
+ "play-5": {
+  "id": 16855
+ },
+ "school-3": {
+  "id": 31680
+ }
 }

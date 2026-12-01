@@ -400,6 +400,7 @@ function renderGrid() {
     cells.push(b ? buttonEl(b, cat) : emptyEl(catId, slot));
   }
   grid.replaceChildren(...cells);
+  fitRows();
 
   moveBar.hidden = !state.moving;
   if (state.moving) {
@@ -408,6 +409,26 @@ function renderGrid() {
       h('button', { class: 'btn small', onclick: () => { state.moving = null; renderGrid(); } }, t('btn.cancel')));
   }
 }
+
+/** Grow the rows into spare screen height so pictures can be bigger. Never makes
+ *  a row shorter than the chosen button size, so it never adds scrolling; rows stay
+ *  no taller than a tile is wide. */
+function fitRows() {
+  const grid = $('grid');
+  grid.style.removeProperty('--row-h');
+  if (grid.classList.contains('phrases-mode') || !grid.firstElementChild) return;
+  const cs = getComputedStyle(grid);
+  const cols = cs.gridTemplateColumns.split(' ').length;
+  const rows = Math.ceil(grid.children.length / cols);
+  const gap = parseFloat(cs.rowGap) || 0;
+  const free = grid.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - gap * (rows - 1);
+  const minH = grid.firstElementChild.getBoundingClientRect().height;
+  const colW = grid.firstElementChild.getBoundingClientRect().width;
+  const fit = Math.floor(Math.min(free / rows, colW));
+  if (fit > minH) grid.style.setProperty('--row-h', fit + 'px');
+}
+let fitTimer;
+new ResizeObserver(() => { clearTimeout(fitTimer); fitTimer = setTimeout(fitRows, 100); }).observe(document.getElementById('grid'));
 
 function buttonEl(b, cat) {
   const showText = state.profile.settings.showText && !b.hideText;

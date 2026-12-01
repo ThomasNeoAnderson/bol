@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.3 — 2 December 2026
+Feedback from a special educator: many pictures were hard to understand, for her and
+for students with intellectual disabilities.
+- 26 pictures replaced (30 buttons) with clearer ARASAAC pictograms, chosen in a
+  side-by-side review. Some were wrong, not just unclear: *park* showed a car park,
+  *read* a grandmother telling a story, *rice* a rice plant, *down* a pool ladder,
+  *more* a pile of bricks. *angry*, *scared* and *excited* now show the whole body.
+  Choices are pinned in `tools/symbol_keywords.json`; see `symbol_review.md`.
+- Pictures now fill their buttons, and rows grow into spare screen height. A row is
+  never shorter than the chosen button size, so this never adds scrolling. The gain is
+  large on an upright tablet (62 → 84 px) and small on phones and laptops, where the
+  core board already scrolls; the Button size setting is the way to go bigger there.
+- Still abstract, with nothing better in ARASAAC: *this/that/here/in/on*, *mine*,
+  *don't want*, *where*, *my turn*, *finished*. *roti* and *idli* have no pictogram
+  (emoji kept); caregiver photos are the best fix for these and for family members.
+
 ## 2.2 — 17 November 2026
 Feedback: the API should cover the app's functionality (speech synthesis, sentence
 construction from tiles, autocomplete), and Bol should have an MCP server.

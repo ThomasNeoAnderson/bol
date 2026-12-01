@@ -263,7 +263,7 @@
    },
    "alts": [],
    "sym": "symbols/core-0.webp",
-   "symId": 2617
+   "symId": 31807
   },
   {
    "id": "core-1",
@@ -279,7 +279,7 @@
    },
    "alts": [],
    "sym": "symbols/core-1.webp",
-   "symId": 2608
+   "symId": 31801
   },
   {
    "id": "core-2",
@@ -295,7 +295,7 @@
    },
    "alts": [],
    "sym": "symbols/core-2.webp",
-   "symId": 5441
+   "symId": 36518
   },
   {
    "id": "core-3",
@@ -375,7 +375,7 @@
    },
    "alts": [],
    "sym": "symbols/core-7.webp",
-   "symId": 4570
+   "symId": 32648
   },
   {
    "id": "core-8",
@@ -439,7 +439,7 @@
    },
    "alts": [],
    "sym": "symbols/core-11.webp",
-   "symId": 5508
+   "symId": 26913
   },
   {
    "id": "core-12",
@@ -455,7 +455,7 @@
    },
    "alts": [],
    "sym": "symbols/core-12.webp",
-   "symId": 7095
+   "symId": 6612
   },
   {
    "id": "core-13",
@@ -487,7 +487,7 @@
    },
    "alts": [],
    "sym": "symbols/core-14.webp",
-   "symId": 2418
+   "symId": 21917
   },
   {
    "id": "core-15",
@@ -567,7 +567,7 @@
    },
    "alts": [],
    "sym": "symbols/core-19.webp",
-   "symId": 5375
+   "symId": 36964
   },
   {
    "id": "core-20",
@@ -711,7 +711,7 @@
    },
    "alts": [],
    "sym": "symbols/core-28.webp",
-   "symId": 5388
+   "symId": 8151
   },
   {
    "id": "core-29",
@@ -727,7 +727,7 @@
    },
    "alts": [],
    "sym": "symbols/core-29.webp",
-   "symId": 37428
+   "symId": 2801
   },
   {
    "id": "core-30",
@@ -1328,7 +1328,7 @@
     }
    ],
    "sym": "symbols/needs-2.webp",
-   "symId": 4570
+   "symId": 32648
   },
   {
    "id": "needs-3",
@@ -1378,7 +1378,7 @@
     }
    ],
    "sym": "symbols/needs-4.webp",
-   "symId": 5508
+   "symId": 26913
   },
   {
    "id": "needs-5",
@@ -1567,7 +1567,7 @@
    },
    "alts": [],
    "sym": "symbols/food-2.webp",
-   "symId": 6911
+   "symId": 39387
   },
   {
    "id": "food-3",
@@ -1647,7 +1647,7 @@
    },
    "alts": [],
    "sym": "symbols/food-7.webp",
-   "symId": 8312
+   "symId": 25568
   },
   {
    "id": "food-8",
@@ -1688,7 +1688,7 @@
     }
    ],
    "sym": "symbols/food-9.webp",
-   "symId": 4962
+   "symId": 31890
   },
   {
    "id": "food-10",
@@ -1794,7 +1794,7 @@
     }
    ],
    "sym": "symbols/feelings-2.webp",
-   "symId": 2374
+   "symId": 21820
   },
   {
    "id": "feelings-3",
@@ -1819,7 +1819,7 @@
     }
    ],
    "sym": "symbols/feelings-3.webp",
-   "symId": 2261
+   "symId": 10208
   },
   {
    "id": "feelings-4",
@@ -1885,7 +1885,7 @@
    },
    "alts": [],
    "sym": "symbols/feelings-6.webp",
-   "symId": 39090
+   "symId": 9907
   },
   {
    "id": "feelings-7",
@@ -1967,7 +1967,7 @@
    },
    "alts": [],
    "sym": "symbols/people-0.webp",
-   "symId": 2617
+   "symId": 31807
   },
   {
    "id": "people-1",
@@ -1983,7 +1983,7 @@
    },
    "alts": [],
    "sym": "symbols/people-1.webp",
-   "symId": 2608
+   "symId": 31801
   },
   {
    "id": "people-2",
@@ -2111,7 +2111,7 @@
    },
    "alts": [],
    "sym": "symbols/people-9.webp",
-   "symId": 8486
+   "symId": 2255
   },
   {
    "id": "places-0",
@@ -2152,7 +2152,7 @@
    },
    "alts": [],
    "sym": "symbols/places-1.webp",
-   "symId": 3082
+   "symId": 6454
   },
   {
    "id": "places-2",
@@ -2168,7 +2168,7 @@
    },
    "alts": [],
    "sym": "symbols/places-2.webp",
-   "symId": 5379
+   "symId": 32987
   },
   {
    "id": "places-3",
@@ -2548,7 +2548,7 @@
    },
    "alts": [],
    "sym": "symbols/play-3.webp",
-   "symId": 4921
+   "symId": 4930
   },
   {
    "id": "play-4",
@@ -2573,7 +2573,7 @@
     }
    ],
    "sym": "symbols/play-4.webp",
-   "symId": 24795
+   "symId": 37486
   },
   {
    "id": "play-5",
@@ -2589,7 +2589,7 @@
    },
    "alts": [],
    "sym": "symbols/play-5.webp",
-   "symId": 5968
+   "symId": 16855
   },
   {
    "id": "play-6",
@@ -2717,7 +2717,7 @@
    },
    "alts": [],
    "sym": "symbols/school-3.webp",
-   "symId": 5973
+   "symId": 31680
   },
   {
    "id": "school-4",
@@ -2733,7 +2733,7 @@
    },
    "alts": [],
    "sym": "symbols/school-4.webp",
-   "symId": 8088
+   "symId": 11238
   },
   {
    "id": "school-5",
@@ -2765,7 +2765,7 @@
    },
    "alts": [],
    "sym": "symbols/school-6.webp",
-   "symId": 11315
+   "symId": 7180
   },
   {
    "id": "school-7",
@@ -2847,7 +2847,7 @@
    },
    "alts": [],
    "sym": "symbols/morning-0.webp",
-   "symId": 6548
+   "symId": 31857
   },
   {
    "id": "morning-1",
