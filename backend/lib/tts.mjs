@@ -14,9 +14,18 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import { execFileSync, spawnSync } from 'node:child_process';
-import * as ort from 'onnxruntime-web';
-
-ort.env.wasm.numThreads = 1;       // threads need workers; one is enough for short questions
+// The native runtime (onnxruntime-node) is about 6x faster; it is an optional
+// dependency, so if it cannot be installed the WebAssembly one is used instead.
+let ort, RUNTIME;
+try { ort = await import('onnxruntime-node'); RUNTIME = 'native'; }
+catch (e) {
+  ort = await import('onnxruntime-web'); RUNTIME = 'wasm';
+  ort.env.wasm.numThreads = Math.max(1, Math.min(4, os.cpus().length));
+}
+if (process.env.BOL_RUNTIME === 'wasm' && RUNTIME !== 'wasm') {      // for tests / comparison
+  ort = await import('onnxruntime-web'); RUNTIME = 'wasm';
+}
+export { RUNTIME };
 
 export const MODEL_FILES = { en: 'eng', hi: 'hin', ta: 'tam', kn: 'kan' };
 const ESPEAK_VOICES = { en: 'en-gb', hi: 'hi', ta: 'ta', kn: 'kn' };
@@ -134,5 +143,8 @@ export function createTTS({ modelDir, cacheDir = path.join(os.tmpdir(), 'bol-tts
     return { wav: buf, engine, cached: false, seconds: (buf.length - 44) / 2 / buf.readUInt32LE(24) };
   }
 
-  return { synth, status, hasModel };
+  /** Load the installed voices now, so the first question is not slow. */
+  const warm = () => Promise.all(Object.keys(MODEL_FILES).filter(hasModel).map(l => load(l).catch(() => {})));
+
+  return { synth, status, hasModel, warm };
 }

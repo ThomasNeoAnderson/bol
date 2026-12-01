@@ -14,7 +14,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { checkYesNo, REASONS, LANGS } from './lib/yesno.mjs';
-import { createTTS } from './lib/tts.mjs';
+import { createTTS, RUNTIME } from './lib/tts.mjs';
 import { createStore } from './lib/store.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -82,7 +82,7 @@ export function createServer({ dataFile = path.join(HERE, 'data', 'store.json'),
     }
 
     if (m === 'GET' && p === '/api/health')
-      return send(res, 200, { ok: true, version: VERSION, voices: tts.status(), questions: store.questions().length, pinRequired: !!pin });
+      return send(res, 200, { ok: true, version: VERSION, runtime: RUNTIME, voices: tts.status(), questions: store.questions().length, pinRequired: !!pin });
     if (m === 'GET' && p === '/api/languages') return send(res, 200, bol.languages);
 
     // Yes / No for the game: words, pictures and speech in each language
@@ -183,7 +183,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`Bol backend ${VERSION}: http://localhost:${port}  (caregiver page)`);
     if (lan) for (const nets of Object.values(os.networkInterfaces())) for (const n of nets || [])
       if (n.family === 'IPv4' && !n.internal) console.log(`  on this Wi-Fi: http://${n.address}:${port}`);
-    console.log('Voices:', Object.entries(tts.status()).map(([l, s]) => `${l}=${s}`).join(', '));
+    console.log('Voices:', Object.entries(tts.status()).map(([l, s]) => `${l}=${s}`).join(', '), `(runtime: ${RUNTIME})`);
     if (Object.values(tts.status()).includes('no-voice')) console.log('Missing voices: run  npm run models');
+    const t0 = Date.now();
+    tts.warm().then(() => console.log(`Voices loaded in ${((Date.now() - t0) / 1000).toFixed(1)} s. Ready.`));
   });
 }

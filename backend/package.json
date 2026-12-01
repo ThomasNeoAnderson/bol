@@ -10,8 +10,13 @@
     "models": "node download-models.mjs",
     "test": "node --test test/*.test.mjs"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
     "onnxruntime-web": "^1.22.0"
+  },
+  "optionalDependencies": {
+    "onnxruntime-node": "^1.22.0"
   }
 }

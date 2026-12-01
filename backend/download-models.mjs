@@ -53,7 +53,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       await get(f.base + '.json', 'json', f.json);
       await get(f.base + '.onnx', 'onnx', f.onnx);
     }
-    console.log('Done. Start the backend with: npm start');
+    console.log('Done. Start the backend with: npm start   (Windows PowerShell: npm.cmd start)');
   } catch (e) { console.error('\nFailed:', e.message); process.exit(1); }
 }
 export { FILES };

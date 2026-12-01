@@ -9,14 +9,17 @@ A small server that runs on a laptop or PC, for the Bol avatar game:
   the child will see them (question spoken, big Yes / No pictures). The child's
   answers are listed with how long they took.
 - **Offline text to speech** in English, Hindi, Tamil and Kannada, made on this
-  computer: Meta's MMS-TTS voices as ONNX files, run with onnxruntime-web.
+  computer: Meta's MMS-TTS voices as ONNX files, run with the native onnxruntime-node
+  (about 0.6–0.8 s per question once loaded), or the slower onnxruntime-web if the native
+  one cannot be installed. The voices load when the server starts (a few seconds).
   Nothing is sent over the internet.
 - **An HTTP API** that the Unity game (or anything else) uses to get the questions,
   their speech, the Yes/No words and pictures, and to send back the answers.
 
 ## Run it
 
-Needs Node.js 20 or newer.
+Needs Node.js 20 or newer. On Windows, if PowerShell says "running scripts is disabled",
+type `npm.cmd` instead of `npm` in the commands below (same commands, no setting changed).
 
 ```
 cd backend
@@ -42,7 +45,7 @@ when a PIN is set.
 
 | Request | Answer |
 |---|---|
-| `GET /api/health` | `{ok, version, voices: {en: "mms"|"espeak"|"no-voice", …}, questions, pinRequired}` |
+| `GET /api/health` | `{ok, version, runtime: "native"|"wasm", voices: {en: "mms"|"espeak"|"no-voice", …}, questions, pinRequired}` |
 | `GET /api/languages` | `[{code, name, englishName}]` for `en`, `hi`, `ta`, `kn` |
 | `POST /api/check` `{text, lang}` | `{ok: true, text}` (cleaned, ends with "?") or `{ok: false, reason, message}` |
 | `GET /api/questions[?lang=hi]` | `[{id, text, lang, createdAt, audio}]` in game order |
