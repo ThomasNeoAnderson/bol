@@ -1,5 +1,20 @@
 # Changelog
 
+## Yes/No avatar game — 3 December 2026
+From the SOP brief: a Unity package for Bol, local text to speech, a caregiver backend
+that only takes yes/no questions, and a simple avatar that speaks the questions and
+shows Yes/No.
+- `backend/`: Node server for a laptop. Caregiver page; rule-based yes/no check for 4
+  languages; offline MMS-TTS voices (downloaded and hash-checked by `npm run models`,
+  native onnxruntime, about 0.6–0.8 s per question); HTTP API for questions, speech,
+  Yes/No words and pictures, and answers; talking-avatar preview; pictures of question
+  text with correct Indian-script shaping for engines that cannot draw it.
+- `unity/com.bol.yesno`: Unity package (2021.3+). Game flow, offline cache and answer
+  queue, lip-sync, 2D and 3D mouths, blink and nod/shake, UI views, menus that build 2D
+  and 3D (VR-ready) demo scenes, 15 EditMode tests. Not yet run inside Unity: the code
+  was type-checked against stand-ins for the Unity API and its logic tests run with Mono.
+- Placeholder avatar made from the project's mascot drawing (body, three mouths, blink).
+
 ## 2.4 — 2 December 2026
 Rest of the special educator's feedback: words should be said in languages other than
 English, speech speed should be adjustable, and students with limited reading need

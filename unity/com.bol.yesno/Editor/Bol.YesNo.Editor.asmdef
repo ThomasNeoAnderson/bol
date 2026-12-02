@@ -1,0 +1,9 @@
+{
+  "name": "Bol.YesNo.Editor",
+  "rootNamespace": "Bol.YesNo.Editor",
+  "references": ["Bol.YesNo"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": true
+}

@@ -113,3 +113,26 @@ test('edit, reorder, delete; data survives a restart', async t => {
   assert.equal(again.store.deleteQuestion(b.id), true);
   assert.equal(again.store.questions().length, 1);
 });
+
+test('question pictures (PNG only, removed when the text changes), avatar layers, fonts and Yes/No pictures', async t => {
+  const { server, call } = await start(); t.after(() => server.close());
+  const q = (await call('POST', '/api/questions', { text: 'Do you want water?', lang: 'en' }, PIN)).body;
+  assert.equal(q.image, null);
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(20)]);
+  const put = (body, headers = PIN) => fetch(`${base}/api/questions/${q.id}/image`, { method: 'PUT', headers: { 'Content-Type': 'image/png', ...headers }, body });
+  assert.equal((await put(png, {})).status, 401);
+  assert.equal((await put(Buffer.from('not a png at all'))).status, 415);
+  const ok = await put(png); assert.equal(ok.status, 200);
+  assert.equal((await ok.json()).image, `/api/questions/${q.id}/image`);
+  const got = await call('GET', `/api/questions/${q.id}/image`);
+  assert.equal(got.type, 'image/png'); assert.deepEqual(got.body, png);
+  await call('PUT', `/api/questions/${q.id}`, { text: 'Do you want juice?' }, PIN);
+  assert.equal((await call('GET', `/api/questions/${q.id}`)).body.image, null, 'old picture dropped after edit');
+  for (const f of ['body', 'mouth_closed', 'mouth_half', 'mouth_open', 'eyes_closed'])
+    assert.equal((await call('GET', `/avatar/${f}.png`)).type, 'image/png', f);
+  assert.equal((await call('GET', '/fonts/tamil-bold.woff2')).type, 'font/woff2');
+  const o = (await call('GET', '/api/options?lang=kn')).body;
+  assert.equal((await call('GET', o.yes.textImage)).type, 'image/png');
+  assert.equal((await call('GET', '/text-image.js')).status, 200);
+});

@@ -19,6 +19,7 @@ import { createStore } from './lib/store.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');                     // the Bol app (vocabulary, symbols)
+const AVATAR_DIR = path.join(ROOT, 'unity', 'com.bol.yesno', 'Art');
 export const VERSION = '0.1.0';
 
 const readJSON = f => JSON.parse(fs.readFileSync(f, 'utf8'));
@@ -35,6 +36,17 @@ function bolData() {
 export function createServer({ dataFile = path.join(HERE, 'data', 'store.json'), modelDir = path.join(HERE, 'models'),
   cacheDir, pin = process.env.BOL_PIN || null, tts } = {}) {
   const store = createStore(dataFile);
+  const imageDir = path.join(path.dirname(dataFile), 'images');
+  fs.mkdirSync(imageDir, { recursive: true });
+  const imageFile = id => path.join(imageDir, id + '.png');
+  // How a question is sent to clients: with its speech and, if the caregiver page
+  // made one, a picture of its text (game engines often cannot draw Indian scripts).
+  const view = q => ({ ...q, audio: `/api/questions/${q.id}/audio`, image: fs.existsSync(imageFile(q.id)) ? `/api/questions/${q.id}/image` : null });
+  const rawBody = (req, max) => new Promise((resolve, reject) => {
+    const chunks = []; let n = 0;
+    req.on('data', c => { n += c.length; if (n > max) { reject(Object.assign(new Error('too big'), { status: 413 })); req.destroy(); } else chunks.push(c); });
+    req.on('end', () => resolve(Buffer.concat(chunks)));
+  });
   tts = tts || createTTS({ modelDir, cacheDir });
   const bol = bolData();
 
@@ -63,7 +75,8 @@ export function createServer({ dataFile = path.join(HERE, 'data', 'store.json'),
   }
   const optionsFor = lang => Object.fromEntries(['yes', 'no'].map(k => {
     const b = bol.options[k];
-    return [k, { text: b.text[lang] || b.text.en, symbol: '/' + b.sym, audio: `/api/options/${k}/audio?lang=${lang}` }];
+    return [k, { text: b.text[lang] || b.text.en, symbol: '/' + b.sym, audio: `/api/options/${k}/audio?lang=${lang}`,
+      textImage: `/labels/${lang}-${k}.png`, picture: `/labels/symbol-${k}.png` }];      // PNG copies for engines without WebP
   }));
 
   async function handle(req, res) {
@@ -79,6 +92,15 @@ export function createServer({ dataFile = path.join(HERE, 'data', 'store.json'),
     if (m === 'GET' && /^\/symbols\/[\w.-]+\.webp$/.test(p)) {
       const f = path.join(ROOT, p);
       return fs.existsSync(f) ? send(res, 200, fs.readFileSync(f), 'image/webp') : fail(res, 404, 'not-found');
+    }
+    // The avatar's layers (shared with the Unity package), Bol's Indian-script fonts,
+    // and the Yes/No words as pictures.
+    const statics = [[/^\/avatar\/([\w-]+\.png)$/, AVATAR_DIR, 'image/png'], [/^\/fonts\/([\w-]+\.woff2)$/, path.join(ROOT, 'fonts'), 'font/woff2'],
+      [/^\/labels\/([\w-]+\.png)$/, path.join(HERE, 'public', 'labels'), 'image/png'],
+      [/^\/(text-image\.js)$/, path.join(HERE, 'public'), 'text/javascript; charset=utf-8']];
+    for (const [re, dir, type] of statics) {
+      const hit = m === 'GET' && p.match(re);
+      if (hit) { const f = path.join(dir, hit[1]); return fs.existsSync(f) ? send(res, 200, fs.readFileSync(f), type) : fail(res, 404, 'not-found'); }
     }
 
     if (m === 'GET' && p === '/api/health')
@@ -106,7 +128,7 @@ export function createServer({ dataFile = path.join(HERE, 'data', 'store.json'),
 
     if (m === 'GET' && p === '/api/questions') {
       const lang = u.searchParams.get('lang');
-      return send(res, 200, store.questions(lang).map(q => ({ ...q, audio: `/api/questions/${q.id}/audio` })));
+      return send(res, 200, store.questions(lang).map(view));
     }
     if (m === 'POST' && p === '/api/questions') {
       if (!pinOK(req)) return fail(res, 401, 'pin', { message: 'Wrong or missing caregiver PIN (header X-Bol-Pin).' });
@@ -115,28 +137,40 @@ export function createServer({ dataFile = path.join(HERE, 'data', 'store.json'),
       if (!r.ok) return fail(res, 422, r.reason, { detail: r.detail });
       const q = store.addQuestion(r.text, b.lang);
       tts.synth(q.text, q.lang).catch(() => {});               // make the speech now, so the game never waits
-      return send(res, 201, { ...q, audio: `/api/questions/${q.id}/audio` });
+      return send(res, 201, view(q));
     }
-    mt = p.match(/^\/api\/questions\/([\w]+)(\/audio|\/move)?$/);
+    mt = p.match(/^\/api\/questions\/([\w]+)(\/audio|\/move|\/image)?$/);
     if (mt) {
       const q = store.question(mt[1]);
       if (!q) return fail(res, 404, 'not-found', { message: 'No such question.' });
       if (m === 'GET' && mt[2] === '/audio') return audio(res, q.text, q.lang, speedOf(u));
-      if (m === 'GET' && !mt[2]) return send(res, 200, { ...q, audio: `/api/questions/${q.id}/audio` });
+      if (m === 'GET' && !mt[2]) return send(res, 200, view(q));
+      if (m === 'GET' && mt[2] === '/image')
+        return fs.existsSync(imageFile(q.id)) ? send(res, 200, fs.readFileSync(imageFile(q.id)), 'image/png') : fail(res, 404, 'not-found', { message: 'No picture for this question.' });
       if (!pinOK(req)) return fail(res, 401, 'pin', { message: 'Wrong or missing caregiver PIN (header X-Bol-Pin).' });
       if (m === 'PUT' && !mt[2]) {
         const b = await body(req);
         const lang = b.lang || q.lang;
         const r = checkYesNo(b.text ?? q.text, lang);
         if (!r.ok) return fail(res, 422, r.reason, { detail: r.detail });
-        return send(res, 200, store.updateQuestion(q.id, { text: r.text, lang }));
+        if (r.text !== q.text || lang !== q.lang) fs.rmSync(imageFile(q.id), { force: true });   // picture no longer matches
+        return send(res, 200, view(store.updateQuestion(q.id, { text: r.text, lang })));
       }
       if (m === 'POST' && mt[2] === '/move') {
         const b = await body(req);
         store.moveQuestion(q.id, Number(b.to) || 0);
         return send(res, 200, store.questions().map(x => x.id));
       }
-      if (m === 'DELETE' && !mt[2]) { store.deleteQuestion(q.id); return send(res, 200, { deleted: q.id }); }
+      if (m === 'PUT' && mt[2] === '/image') {
+        const png = await rawBody(req, 400000);
+        if (png.length < 8 || png.readUInt32BE(0) !== 0x89504e47) return fail(res, 415, 'not-png', { message: 'Send a PNG image.' });
+        fs.writeFileSync(imageFile(q.id), png);
+        return send(res, 200, view(q));
+      }
+      if (m === 'DELETE' && !mt[2]) {
+        store.deleteQuestion(q.id); fs.rmSync(imageFile(q.id), { force: true });
+        return send(res, 200, { deleted: q.id });
+      }
     }
 
     if (m === 'POST' && p === '/api/answers') {

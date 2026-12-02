@@ -1,0 +1,12 @@
+{
+  "name": "Bol.YesNo.Tests",
+  "rootNamespace": "Bol.YesNo.Tests",
+  "references": ["Bol.YesNo", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": true,
+  "precompiledReferences": ["nunit.framework.dll"],
+  "autoReferenced": false,
+  "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

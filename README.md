@@ -26,6 +26,18 @@ No accounts, no ads, no backend, no tracking. Everything is stored on the device
 - **Caregiver mode** (PIN): add a button with a photo and recording in under 20 s, layout
   lock, sizes, themes, second-language labels, routines, voice test.
 
+## Yes/No avatar game (in progress)
+
+Separate from the app, for a caregiver-led game:
+
+- [`backend/`](backend/README.md): a small local server for a laptop. Caregivers write
+  questions on a web page (only yes/no questions are accepted); speech in English,
+  Hindi, Tamil and Kannada is made on the computer with offline voices; the child's
+  answers come back to the caregiver. Includes a talking-avatar preview.
+- [`unity/com.bol.yesno`](unity/com.bol.yesno/README.md): a Unity package with the
+  talking avatar (lip-sync, blink, nod/shake), Yes/No buttons and the game flow, for
+  2D, 3D and VR scenes; menus build ready-made demo scenes.
+
 ## Run it
 
 ```bash

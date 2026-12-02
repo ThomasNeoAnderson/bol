@@ -13,7 +13,9 @@ A small server that runs on a laptop or PC, for the Bol avatar game:
   (about 0.6–0.8 s per question once loaded), or the slower onnxruntime-web if the native
   one cannot be installed. The voices load when the server starts (a few seconds).
   Nothing is sent over the internet.
-- **An HTTP API** that the Unity game (or anything else) uses to get the questions,
+- **A talking avatar preview:** "Try them like the child" shows the avatar speaking each
+  question (mouth moving with the speech), blinking, and nodding or shaking its head.
+- **An HTTP API** that the Unity game (`unity/com.bol.yesno`) or anything else uses to get the questions,
   their speech, the Yes/No words and pictures, and to send back the answers.
 
 ## Run it
@@ -61,6 +63,16 @@ when a PIN is set.
 | `GET /api/answers[?limit=100]` | newest first: `{questionId, question, lang, answer, at, ms, child}` |
 | `DELETE /api/answers` 🔒 | clears them |
 | `POST /api/speak` `{text, lang, speed?}` | `audio/wav` of any short text (≤300 characters) |
+| `PUT /api/questions/{id}/image` (PNG body) 🔒 | stores a picture of the question's text (the caregiver page makes it automatically); dropped when the text is edited |
+| `GET /api/questions/{id}/image` | that picture (`image/png`) |
+| `GET /avatar/{body,mouth_closed,mouth_half,mouth_open,eyes_closed}.png` | the avatar's layers (same files as the Unity package) |
+| `GET /labels/{lang}-{yes|no}.png`, `/labels/symbol-{yes|no}.png` | Yes/No words and pictures as PNG |
+
+Options (`GET /api/options`) also give `textImage` (the word as a picture) and `picture`
+(the symbol as PNG): Unity and many other engines cannot read WebP or draw Hindi, Tamil
+and Kannada text correctly, so the game shows these pictures instead. They are made with
+`tools/make-labels.mjs` (headless Chromium, Bol's fonts); question pictures are made the
+same way by the caregiver page (`public/text-image.js`).
 
 Refusal reasons: `empty`, `too-long`, `unknown-language`, `wrong-script` (e.g. English
 letters with Hindi chosen; the voice cannot read them), `question-word`, `choice`,
@@ -99,5 +111,5 @@ eSpeak NG is used when installed; otherwise that language returns `503 no-voice`
 ## Tests
 
 ```
-npm test      # 14 tests; uses a tiny fake voice model, so no download is needed
+npm test      # 15 tests; uses a tiny fake voice model, so no download is needed
 ```
