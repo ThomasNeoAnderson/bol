@@ -1,6 +1,6 @@
 {
   "name": "bol-backend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Local backend for Bol: caregiver yes/no questions and offline text to speech (MMS-TTS) for the avatar game.",
   "type": "module",
   "private": true,

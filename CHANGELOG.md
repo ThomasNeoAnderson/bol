@@ -1,5 +1,21 @@
 # Changelog
 
+## Caregiver voices — 18 December 2026
+Questions in the yes/no game can be spoken in a caregiver's own cloned voice, made on the
+caregiver's computer by Mimvox (a separate app, installed by the caregiver; Bol talks to
+its local HTTP API).
+- Backend 0.2.0: `/api/voices` (lists Mimvox voices), permission records required before
+  a voice is used, background speech generation with a per-voice cache, `?voice=` on
+  question audio with an immediate `503 voice-not-ready` so the game never waits,
+  Mimvox's WAV converted to 16-bit mono, answers record the voice heard, withdrawing
+  permission deletes the voice's speech. Caregiver page: *Caregiver voices* section,
+  *Voice* menu, readiness shown per question, *Voice heard* column. 7 new tests with a
+  fake Mimvox server (22 in total).
+- Unity package 0.2.0: plays each question's voice with fallback to Bol's voice, records
+  the voice heard, optional session-wide Voice Override for comparing voices.
+- Not yet tried with a real Mimvox install: tests use a stand-in that follows its
+  documented API.
+
 ## Yes/No avatar game — 3 December 2026
 From the SOP brief: a Unity package for Bol, local text to speech, a caregiver backend
 that only takes yes/no questions, and a simple avatar that speaks the questions and

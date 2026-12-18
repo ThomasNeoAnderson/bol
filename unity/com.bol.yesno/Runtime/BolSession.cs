@@ -20,6 +20,8 @@ namespace Bol.YesNo
         [Tooltip("Only questions in this language (en, hi, ta, kn). Empty = all.")]
         public string language = "";
         [Range(0.5f, 2f)] public float speechSpeed = 1f;
+        [Tooltip("Speak every question in this voice instead of the one set on the caregiver page: a caregiver voice id from Mimvox, or \"bol\" for Bol's own voice. Empty = each question's own voice. Useful for comparing voices.")]
+        public string voiceOverride = "";
         [Tooltip("Optional name stored with each answer, for the caregiver.")]
         public string childName = "";
 
@@ -96,7 +98,14 @@ namespace Bol.YesNo
                 Texture2D textPic = null;
                 yield return Client.LoadTexture(q.image, t => textPic = t);
                 questionClip = null;
-                yield return Client.LoadClip(q.audio, speechSpeed, c => questionClip = c);
+                string heard = BolVoice.Wanted(q, voiceOverride);
+                yield return Client.LoadClip(BolVoice.AudioPath(q, heard), speechSpeed, c => questionClip = c);
+                if (BolVoice.NeedsFallback(heard, questionClip != null))
+                {
+                    // The caregiver's voice is not ready (or Mimvox is off): use Bol's voice, and record that.
+                    heard = BolVoice.Bol;
+                    yield return Client.LoadClip(BolVoice.AudioPath(q, heard), speechSpeed, c => questionClip = c);
+                }
 
                 if (questionView != null) questionView.Show(q, textPic);
                 if (answerPanel != null) answerPanel.Show(pack.options, pack.yesPic, pack.noPic, pack.yesWord, pack.noWord);
@@ -107,6 +116,7 @@ namespace Bol.YesNo
                 while (chosen == null) yield return null;           // wait for the child (the question can be repeated)
                 bool yes = chosen.Value;
                 var answer = Game.Answer(yes, Time.realtimeSinceStartup, string.IsNullOrEmpty(childName) ? null : childName);
+                if (answer != null) answer.voice = questionClip != null ? heard : null;
                 if (answerPanel != null) answerPanel.SetInteractable(false);
                 if (avatar != null) avatar.React(yes);
                 if (answer != null) StartCoroutine(Client.SendAnswer(answer));

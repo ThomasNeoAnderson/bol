@@ -37,6 +37,8 @@ Separate from the app, for a caregiver-led game:
 - [`unity/com.bol.yesno`](unity/com.bol.yesno/README.md): a Unity package with the
   talking avatar (lip-sync, blink, nod/shake), Yes/No buttons and the game flow, for
   2D, 3D and VR scenes; menus build ready-made demo scenes.
+- Optional **caregiver voices**: questions spoken in a parent's own voice, cloned on the
+  laptop by [Mimvox](https://github.com/tarpetos/mimvox) with their permission (see `backend/README.md`).
 
 ## Run it
 

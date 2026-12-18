@@ -45,6 +45,12 @@
   #play .choice { width: 170px; padding: 12px; border-radius: 16px; font-size: 22px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
   #play .choice img { width: 110px; height: 110px; object-fit: contain; }
   .hint { color: var(--muted); font-size: 13px; }
+  .vtag { font-size: 12px; color: var(--accent); border: 1px solid var(--accent); border-radius: 6px; padding: 1px 6px; }
+  .wait { font-size: 12px; color: var(--muted); }
+  #voiceList { list-style: none; padding: 0; margin: 0; }
+  #voiceList li { padding: 8px 0; border-bottom: 1px solid var(--line); }
+  #voiceList .consent { display: grid; gap: 6px; margin-top: 6px; padding: 8px; background: #f5f7f9; border-radius: 8px; }
+  .okc { color: var(--ok); } .badc { color: var(--bad); }
 </style>
 </head>
 <body>
@@ -58,12 +64,21 @@
     <div class="hint">Needed to add, change or delete questions.</div>
   </section>
 
+  <section id="voicebox">
+    <h2>Caregiver voices <span class="hint">(optional)</span></h2>
+    <div id="mimvoxStatus" class="hint">checking Mimvox…</div>
+    <ul id="voiceList"></ul>
+    <div class="hint">Voices are made in the Mimvox app on this computer (record your voice there, then turn on its API in Settings).
+      Use only your own voice, or a voice whose owner has given you written permission. Mimvox and its voices are for non-commercial use only.</div>
+  </section>
+
   <section>
     <h2>Add a question</h2>
     <div class="row">
       <label for="lang">Language</label><select id="lang"></select>
       <label for="speed">Speed</label>
       <select id="speed"><option value="0.6">Very slow</option><option value="0.8">Slow</option><option value="1" selected>Normal</option><option value="1.2">Fast</option></select>
+      <label for="voice">Voice</label><select id="voice"><option value="bol">Bol voice</option></select>
     </div>
     <input id="q" type="text" autocomplete="off" placeholder="Do you want water?">
     <div id="verdict"></div>
@@ -98,7 +113,7 @@
   <section>
     <h2>Answers</h2>
     <div class="row"><button id="refresh">Refresh</button><button id="clear">Clear all answers</button></div>
-    <table><thead><tr><th>When</th><th>Question</th><th>Answer</th><th>Took</th></tr></thead><tbody id="answers"></tbody></table>
+    <table><thead><tr><th>When</th><th>Question</th><th>Answer</th><th>Took</th><th>Voice heard</th></tr></thead><tbody id="answers"></tbody></table>
   </section>
 </main>
 <script type="module">
@@ -157,7 +172,56 @@ async function init() {
   for (const l of langs) { langName[l.code] = l.name; $('lang').append(new Option(`${l.name} (${l.englishName})`, l.code)); }
   const v = health.voices;
   $('voices').textContent = 'Voices: ' + Object.entries(v).map(([l, s]) => `${langName[l] || l} ${s === 'mms' ? '✓' : s === 'espeak' ? '(eSpeak)' : '✗ missing'}`).join(' · ');
-  await Promise.all([loadQuestions(), loadAnswers()]);
+  await Promise.all([loadVoices(), loadQuestions(), loadAnswers()]);
+}
+
+// ---- caregiver voices (Mimvox) ----
+let voices = [{ id: 'bol', name: 'Bol voice', kind: 'bol', consent: true }];
+const voiceName = id => (voices.find(v => v.id === id) || { name: id }).name;
+async function loadVoices() {
+  const r = await api('/api/voices');
+  voices = r.voices;
+  const m = r.mimvox;
+  $('mimvoxStatus').textContent = m.available ? `✓ Mimvox is running at ${m.url}.` : `Mimvox is not running (${m.error || m.url}). Questions use the Bol voice until it is.`;
+  $('mimvoxStatus').className = m.available ? 'hint okc' : 'hint';
+  const keep = $('voice').value;
+  $('voice').replaceChildren(...voices.filter(v => v.consent).map(v => new Option(v.kind === 'bol' ? 'Bol voice' : v.name, v.id)));
+  if ([...$('voice').options].some(o => o.value === keep)) $('voice').value = keep;
+  const clones = voices.filter(v => v.kind === 'clone');
+  $('voiceList').replaceChildren(...clones.map(v => {
+    const li = document.createElement('li');
+    const head = document.createElement('div');
+    head.textContent = v.name + (v.language ? ` · recorded in ${v.language}` : '') + (v.trained ? ' · trained' : '') + (v.missing ? ' · no longer in Mimvox' : '');
+    li.append(head);
+    if (v.consent) {
+      const ok = document.createElement('div'); ok.className = 'okc'; ok.textContent = `✓ Permission recorded (given by ${v.consentBy}).`;
+      const prep = document.createElement('button'); prep.textContent = 'Make all questions in this voice';
+      prep.onclick = async () => { try { const r = await api(`/api/voices/${encodeURIComponent(v.id)}/prepare`, { method: 'POST' }); ok.textContent = `✓ Permission recorded (given by ${v.consentBy}). Making ${r.queued} of ${r.questions} questions in this voice…`; } catch (e) { alertBox(e); } };
+      const wd = document.createElement('button'); wd.textContent = 'Withdraw permission';
+      wd.onclick = async () => {
+        try { const r = await api(`/api/voices/${encodeURIComponent(v.id)}/consent`, { method: 'DELETE' });
+          ok.textContent = `Permission withdrawn: ${r.clipsDeleted} speech files deleted, ${r.questionsReset} questions back to the Bol voice.`; ok.className = '';
+          await loadVoices(); loadQuestions(); } catch (e) { alertBox(e); }
+      };
+      const row = document.createElement('div'); row.className = 'row'; row.append(prep, wd);
+      li.append(ok, row);
+    } else {
+      const box = document.createElement('div'); box.className = 'consent';
+      box.innerHTML = '<label>Whose voice is this, and who gave permission?</label><input type="text" placeholder="e.g. Asha (mother), signed form 18 Dec">' +
+        '<label><input type="checkbox"> This is my own voice, or its owner has given me written permission to use it for these questions.</label>' +
+        '<div class="row"><button class="primary" disabled>Confirm permission</button></div>';
+      const [by, tick, go] = [box.querySelector('input[type=text]'), box.querySelector('input[type=checkbox]'), box.querySelector('button')];
+      const upd = () => { go.disabled = !(tick.checked && by.value.trim()); };
+      by.oninput = upd; tick.onchange = upd;
+      go.onclick = async () => {
+        try { await api(`/api/voices/${encodeURIComponent(v.id)}/consent`, { method: 'POST', body: JSON.stringify({ confirm: true, by: by.value.trim(), name: v.name }) }); await loadVoices(); }
+        catch (e) { alertBox(e); }
+      };
+      li.append(box);
+    }
+    return li;
+  }));
+  if (!clones.length) $('voiceList').innerHTML = '<li class="hint">No caregiver voices yet.</li>';
 }
 
 let checkTimer;
@@ -177,15 +241,18 @@ $('q').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('add').dis
 $('hear').onclick = async () => {
   const text = $('q').value.trim(); if (!text) return;
   try {
-    const res = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang: $('lang').value, speed: speed() }) });
+    const voice = $('voice').value;
+    if (voice !== 'bol') { $('verdict').className = ''; $('verdict').textContent = `Making it in ${voiceName(voice)}'s voice… (this can take a while without a graphics card)`; }
+    const res = await fetch('/api/speak', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, lang: $('lang').value, speed: speed(), voice }) });
     if (!res.ok) throw new Error((await res.json()).message);
+    if (voice !== 'bol') $('verdict').textContent = '';
     if (player) player.pause();
     player = new Audio(URL.createObjectURL(await res.blob())); player.play();
   } catch (e) { $('verdict').className = 'bad'; $('verdict').textContent = '✗ ' + e.message; }
 };
 $('add').onclick = async () => {
   try {
-    const q = await api('/api/questions', { method: 'POST', body: JSON.stringify({ text: $('q').value, lang: $('lang').value }) });
+    const q = await api('/api/questions', { method: 'POST', body: JSON.stringify({ text: $('q').value, lang: $('lang').value, voice: $('voice').value }) });
     // A picture of the text for game engines that cannot draw Indian scripts.
     try {
       const png = await textToPNG(q.text);
@@ -204,13 +271,25 @@ async function loadQuestions() {
     const t = document.createElement('span'); t.className = 't'; t.lang = q.lang; t.textContent = q.text;
     const lg = document.createElement('span'); lg.className = 'lang'; lg.textContent = langName[q.lang] || q.lang;
     const btn = (label, title, fn) => { const b = document.createElement('button'); b.className = 'icon'; b.textContent = label; b.title = title; b.onclick = fn; return b; };
-    li.append(t, lg,
-      btn('▶', 'Hear it', () => play(`${q.audio}?speed=${speed()}`).catch(e => alertBox(e))),
+    const extra = [];
+    if (q.voice !== 'bol') {
+      const vt = document.createElement('span'); vt.className = 'vtag'; vt.textContent = voiceName(q.voice); extra.push(vt);
+      if (!q.voiceReady) { const w = document.createElement('span'); w.className = 'wait'; w.textContent = '⏳ being made'; extra.push(w); }
+    }
+    li.append(t, lg, ...extra,
+      btn('▶', 'Hear it', () => playQuestion(q).catch(e => alertBox(e))),
       btn('↑', 'Move up', async () => { if (i) { await api(`/api/questions/${q.id}/move`, { method: 'POST', body: JSON.stringify({ to: i - 1 }) }).catch(alertBox); loadQuestions(); } }),
       btn('✕', 'Delete', async () => { await api(`/api/questions/${q.id}`, { method: 'DELETE' }).catch(alertBox); loadQuestions(); }));
     return li;
   }));
   if (!questions.length) $('list').innerHTML = '<li class="hint">No questions yet.</li>';
+  clearTimeout(loadQuestions.timer);
+  if (questions.some(q => !q.voiceReady)) loadQuestions.timer = setTimeout(loadQuestions, 4000);   // until every voice is made
+}
+// A question in its own voice; if that is not ready yet, in the Bol voice (as the game does).
+async function playQuestion(q) {
+  try { await play(`${q.audio}?speed=${speed()}`); return q.voice; }
+  catch (e) { if (q.voice === 'bol') throw e; await play(`${q.audio}?voice=bol&speed=${speed()}`); return 'bol'; }
 }
 function alertBox(e) { $('verdict').className = 'bad'; $('verdict').textContent = '✗ ' + (e.message || e); }
 
@@ -226,16 +305,18 @@ async function showQuestion() {
     b.onclick = async () => {
       react(k);
       await play(`${opts[k].audio}&speed=${speed()}`).catch(() => {});
-      await api('/api/answers', { method: 'POST', body: JSON.stringify({ questionId: q.id, answer: k, ms: Date.now() - shownAt, child: 'preview' }) });
+      await api('/api/answers', { method: 'POST', body: JSON.stringify({ questionId: q.id, answer: k, ms: Date.now() - shownAt, child: 'preview', voice: heard }) });
       round++; loadAnswers(); showQuestion();
     };
   }
   $('pq').textContent = q.text; $('pq').lang = q.lang;
   shownAt = Date.now();
-  play(`${q.audio}?speed=${speed()}`).catch(alertBox);
+  heard = q.voice;
+  playQuestion(q).then(v => { heard = v; }).catch(alertBox);
 }
+let heard = 'bol';
 $('try').onclick = () => { if (!questions.length) return; round = 0; $('play').style.display = 'block'; showQuestion(); };
-$('prepeat').onclick = () => { const q = questions[round]; if (q) play(`${q.audio}?speed=${speed()}`).catch(alertBox); };
+$('prepeat').onclick = () => { const q = questions[round]; if (q) playQuestion(q).catch(alertBox); };
 $('pstop').onclick = () => { if (player) player.pause(); $('play').style.display = 'none'; };
 
 async function loadAnswers() {
@@ -243,11 +324,12 @@ async function loadAnswers() {
   $('answers').replaceChildren(...rows.map(a => {
     const tr = document.createElement('tr');
     const when = new Date(a.at).toLocaleString();
-    tr.innerHTML = `<td></td><td></td><td class="${a.answer}"></td><td></td>`;
+    tr.innerHTML = `<td></td><td></td><td class="${a.answer}"></td><td></td><td></td>`;
     tr.children[0].textContent = when + (a.child ? ` (${a.child})` : '');
     tr.children[1].textContent = a.question; tr.children[1].lang = a.lang;
     tr.children[2].textContent = a.answer === 'yes' ? 'Yes' : 'No';
     tr.children[3].textContent = a.ms ? (a.ms / 1000).toFixed(1) + ' s' : '';
+    tr.children[4].textContent = a.voice ? (a.voice === 'bol' ? 'Bol voice' : voiceName(a.voice)) : '';
     return tr;
   }));
 }

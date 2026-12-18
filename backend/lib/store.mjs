@@ -6,7 +6,7 @@ import crypto from 'node:crypto';
 
 export function createStore(file) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  let data = { questions: [], answers: [] };
+  let data = { questions: [], answers: [], consents: {} };
   if (fs.existsSync(file)) {
     try { data = { ...data, ...JSON.parse(fs.readFileSync(file, 'utf8')) }; }
     catch (e) {
@@ -23,13 +23,16 @@ export function createStore(file) {
   return {
     questions: (lang) => data.questions.filter(q => !lang || q.lang === lang),
     question: (qid) => data.questions.find(q => q.id === qid) || null,
-    addQuestion(text, lang) {
+    addQuestion(text, lang, voice = null) {
       const q = { id: id(), text, lang, createdAt: new Date().toISOString() };
+      if (voice && voice !== 'bol') q.voice = voice;
       data.questions.push(q); save(); return q;
     },
     updateQuestion(qid, fields) {
       const q = data.questions.find(x => x.id === qid); if (!q) return null;
-      Object.assign(q, fields, { updatedAt: new Date().toISOString() }); save(); return q;
+      Object.assign(q, fields, { updatedAt: new Date().toISOString() });
+      if (!q.voice || q.voice === 'bol') delete q.voice;
+      save(); return q;
     },
     moveQuestion(qid, to) {
       const i = data.questions.findIndex(x => x.id === qid); if (i < 0) return false;
@@ -47,5 +50,15 @@ export function createStore(file) {
     },
     answers: (limit = 100) => data.answers.slice(0, limit),
     clearAnswers() { data.answers = []; save(); },
+    // Permission to speak in a cloned voice: {voiceId: {name, by, at}}
+    consent: (voice) => data.consents[voice] || null,
+    consents: () => ({ ...data.consents }),
+    setConsent(voice, info) { data.consents[voice] = { ...info, at: new Date().toISOString() }; save(); return data.consents[voice]; },
+    removeConsent(voice) {
+      delete data.consents[voice];
+      let n = 0;
+      for (const q of data.questions) if (q.voice === voice) { delete q.voice; n++; }   // back to Bol's voice
+      save(); return n;
+    },
   };
 }

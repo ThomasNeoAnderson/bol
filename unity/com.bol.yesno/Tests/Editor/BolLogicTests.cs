@@ -117,6 +117,27 @@ namespace Bol.YesNo.Tests
             Assert.AreEqual(16, BolJson.CacheName("x").Length);
         }
 
+        [Test] public void SetsOneQueryParameter()
+        {
+            Assert.AreEqual("/api/q/1/audio?voice=bol", BolJson.WithParam("/api/q/1/audio", "voice", "bol"));
+            Assert.AreEqual("/a?speed=0.5&voice=v-asha", BolJson.WithParam("/a?voice=old&speed=0.5", "voice", "v-asha"));
+            Assert.AreEqual("/a?voicex=1&voice=a%20b", BolJson.WithParam("/a?voicex=1", "voice", "a b"));
+            Assert.IsNull(BolJson.WithParam(null, "voice", "bol"));
+        }
+
+        [Test] public void ChoosesTheVoiceAndFallsBackToBols()
+        {
+            var q = new BolQuestion { id = "1", audio = "/api/questions/1/audio", voice = "v-asha" };
+            Assert.AreEqual("v-asha", BolVoice.Wanted(q, ""));
+            Assert.AreEqual("bol", BolVoice.Wanted(q, "bol"));                       // session override wins
+            Assert.AreEqual("bol", BolVoice.Wanted(new BolQuestion { audio = "/x" }, null));   // older backends send no voice
+            Assert.AreEqual("/api/questions/1/audio?voice=v-asha", BolVoice.AudioPath(q, "v-asha"));
+            Assert.AreNotEqual(BolJson.CacheName(BolVoice.AudioPath(q, "v-asha")), BolJson.CacheName(BolVoice.AudioPath(q, "bol")));
+            Assert.IsTrue(BolVoice.NeedsFallback("v-asha", false));
+            Assert.IsFalse(BolVoice.NeedsFallback("v-asha", true));
+            Assert.IsFalse(BolVoice.NeedsFallback("bol", false));                     // nothing to fall back to
+        }
+
         static byte[] Wav(short[] samples, int rate)
         {
             var b = new List<byte>();

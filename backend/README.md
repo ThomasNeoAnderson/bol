@@ -47,22 +47,26 @@ when a PIN is set.
 
 | Request | Answer |
 |---|---|
-| `GET /api/health` | `{ok, version, runtime: "native"|"wasm", voices: {en: "mms"|"espeak"|"no-voice", …}, questions, pinRequired}` |
+| `GET /api/health` | `{ok, version, runtime: "native"|"wasm", voices: {en: "mms"|"espeak"|"no-voice", …}, questions, pinRequired, cloning: {available, url}}` |
 | `GET /api/languages` | `[{code, name, englishName}]` for `en`, `hi`, `ta`, `kn` |
 | `POST /api/check` `{text, lang}` | `{ok: true, text}` (cleaned, ends with "?") or `{ok: false, reason, message}` |
-| `GET /api/questions[?lang=hi]` | `[{id, text, lang, createdAt, audio}]` in game order |
-| `POST /api/questions` `{text, lang}` 🔒 | `201` the question, or `422 {error: reason, message}` if it is not a yes/no question |
+| `GET /api/voices` | `{mimvox: {available, url, error?}, voices: [{id, name, kind: "bol"|"clone", consent, consentBy?, language?, trained?}]}` |
+| `POST /api/voices/{id}/consent` `{confirm: true, by}` 🔒 | records the voice owner's permission; needed before the voice can be used |
+| `DELETE /api/voices/{id}/consent` 🔒 | withdraws it: deletes the voice's speech, its questions go back to the Bol voice |
+| `POST /api/voices/{id}/prepare[?lang=]` 🔒 | makes every question's speech in that voice in the background |
+| `GET /api/questions[?lang=hi][&voice=]` | `[{id, text, lang, createdAt, audio, voice, voiceReady}]` in game order; `voiceReady` is for `voice` if given |
+| `POST /api/questions` `{text, lang, voice?}` 🔒 | `201` the question, or `422 {error: reason, message}` if it is not a yes/no question |
 | `GET /api/questions/{id}` | one question |
-| `PUT /api/questions/{id}` `{text?, lang?}` 🔒 | edited question (checked again) |
+| `PUT /api/questions/{id}` `{text?, lang?, voice?}` 🔒 | edited question (checked again) |
 | `POST /api/questions/{id}/move` `{to}` 🔒 | new order of ids |
 | `DELETE /api/questions/{id}` 🔒 | `{deleted}` |
-| `GET /api/questions/{id}/audio[?speed=0.5…2]` | `audio/wav` (16 kHz mono); header `X-Bol-Engine` |
+| `GET /api/questions/{id}/audio[?voice=][&speed=0.5…2]` | `audio/wav` (16-bit mono) in the question's voice or `voice` (`bol` = Bol's); headers `X-Bol-Engine`, `X-Bol-Voice`; `503 voice-not-ready` while a cloned voice is being made |
 | `GET /api/options?lang=ta` | `{yes: {text, symbol, audio}, no: {…}}`: Bol's own Yes/No words and pictures |
 | `GET /api/options/{yes|no}/audio?lang=ta` | `audio/wav` of the word |
-| `POST /api/answers` `{questionId, answer: "yes"|"no", ms?, child?}` | `201` the stored answer |
+| `POST /api/answers` `{questionId, answer: "yes"|"no", ms?, child?, voice?}` | `201` the stored answer |
 | `GET /api/answers[?limit=100]` | newest first: `{questionId, question, lang, answer, at, ms, child}` |
 | `DELETE /api/answers` 🔒 | clears them |
-| `POST /api/speak` `{text, lang, speed?}` | `audio/wav` of any short text (≤300 characters) |
+| `POST /api/speak` `{text, lang, speed?, voice?}` | `audio/wav` of any short text (≤300 characters) |
 | `PUT /api/questions/{id}/image` (PNG body) 🔒 | stores a picture of the question's text (the caregiver page makes it automatically); dropped when the text is edited |
 | `GET /api/questions/{id}/image` | that picture (`image/png`) |
 | `GET /avatar/{body,mouth_closed,mouth_half,mouth_open,eyes_closed}.png` | the avatar's layers (same files as the Unity package) |
@@ -88,6 +92,38 @@ letters with Hindi chosen; the voice cannot read them), `question-word`, `choice
 Speech is made when a question is added and then kept in a cache, so the game does
 not wait for it.
 
+## Caregiver voices (optional, with Mimvox)
+
+Questions can be spoken in a caregiver's own voice instead of the Bol voice, so the child
+hears a familiar voice. Bol does not clone voices itself: it uses
+[Mimvox](https://github.com/tarpetos/mimvox), a separate app (free for non-commercial use) that clones a voice on
+this computer from the person's own recordings. Nothing is uploaded.
+
+1. Install Mimvox (about 13 GB for its speech engine and one voice model; an 8 GB+
+   graphics card is recommended, without one it works but is several times slower).
+2. In Mimvox, record the caregiver (Voice > Record; its Quick preset takes about a minute
+   and has reading texts in Hindi, Tamil, Kannada and English).
+3. Turn on its API: Settings > API (port 8765), or run `mimvox-server`.
+4. Start Bol's backend as usual. The caregiver page lists the Mimvox voices under
+   *Caregiver voices*. Before a voice can be used, write who gave permission and tick that
+   it is your own voice or its owner has given written permission. Then choose it in the
+   *Voice* menu when adding questions, or press *Make all questions in this voice*.
+
+Speech in a cloned voice is made in the background when a question is added and kept in
+`data/voice-cache/<voice>/`, so the game never waits. Until it is ready (or if Mimvox is
+not running) the backend answers `503 voice-not-ready` and the game plays the Bol voice
+instead, and records that. *Withdraw permission* deletes all of that voice's speech and
+puts its questions back on the Bol voice.
+
+Settings: `BOL_MIMVOX_URL` (default `http://127.0.0.1:8765`) and, if Mimvox asks for a
+token, `MIMVOX_API_TOKEN` (`mimvox-server token show`). Mimvox speaks at speeds 0.8–1.3,
+so *Very slow* is sent as 0.8.
+
+Licences and consent: Mimvox is PolyForm Noncommercial 1.0.0 and its OmniVoice weights
+are CC BY-NC 4.0, so this is for non-commercial use only, and only with the voice
+owner's explicit permission. Using cloned voices with children in a study also needs
+ethics approval.
+
 ## How the yes/no check works
 
 `lib/yesno.mjs` uses rules, not a language model, so it is predictable and explains
@@ -111,5 +147,5 @@ eSpeak NG is used when installed; otherwise that language returns `503 no-voice`
 ## Tests
 
 ```
-npm test      # 15 tests; uses a tiny fake voice model, so no download is needed
+npm test      # 22 tests (7 use a fake Mimvox); uses a tiny fake voice model, so no download is needed
 ```

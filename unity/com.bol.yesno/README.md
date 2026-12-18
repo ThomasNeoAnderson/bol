@@ -43,6 +43,17 @@ eyes closed) and the scene keeps working.
   Device Graphic Raycaster*; use the toolkit's *XR UI Input Module* on the EventSystem.
   The avatar's voice is a 3D sound, so it comes from the avatar.
 
+## Caregiver voices
+
+If the caregiver chose a cloned voice for a question (made with Mimvox through the Bol
+backend; see `backend/README.md`), the game speaks it in that voice. If that speech is not
+ready yet, or Mimvox is not running, the question is spoken in Bol's voice instead. Every
+answer sent back includes `voice`: the voice the child actually heard.
+
+**Bol Session → Voice Override** speaks every question in one voice for the whole session
+(a Mimvox voice id, or `bol`), e.g. to compare how a child responds to a familiar voice
+and to Bol's voice. Empty = each question's own voice. Yes/No words stay in Bol's voice.
+
 ## Components
 
 | Component | Does |
@@ -59,7 +70,7 @@ eyes closed) and the scene keeps working.
 ## Tests
 
 Add `"testables": ["com.bol.yesno"]` to `Packages/manifest.json`, then *Window →
-General → Test Runner → EditMode → Run All* (15 tests).
+General → Test Runner → EditMode → Run All* (17 tests).
 
 ## Credits
 

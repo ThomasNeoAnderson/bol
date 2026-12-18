@@ -1,6 +1,6 @@
 {
   "name": "com.bol.yesno",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "Bol Yes/No Avatar",
   "description": "A talking avatar that asks a child yes/no questions written by a caregiver and records the answers. Works in 2D, 3D and VR scenes. Questions and offline speech come from the Bol local backend; questions, speech and pictures are cached so the game also runs without it.",
   "unity": "2021.3",

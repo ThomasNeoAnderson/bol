@@ -10,6 +10,7 @@ namespace NUnit.Framework {
     public static void AreEqual(double e, double a, double tol) { if (Math.Abs(e - a) > tol) Fail("expected " + e + " got " + a); }
     public static void AreNotEqual(object e, object a) { if (Equals(e, a)) Fail("did not expect " + a); }
     public static void IsTrue(bool c, string m = null) { if (!c) Fail(m ?? "expected true"); }
+    public static void IsFalse(bool c, string m = null) { if (c) Fail(m ?? "expected false"); }
     public static void That(bool c, string m = null) { if (!c) Fail(m ?? "condition false"); }
     public static void IsNull(object o, string m = null) { if (o != null) Fail((m ?? "") + " expected null"); }
     public static void IsNotNull(object o, string m = null) { if (o == null) Fail((m ?? "") + " expected not null"); }
